@@ -7153,14 +7153,14 @@ a:focus-visible {
         375px viewport: header ~64px, hero ~300px, leaves ~448px for rows.
   ------------------------------------------------------------------ */
   .discovery-hero-wrapper {
-    max-height: 52vh;
+    max-height: none;
     overflow: hidden;
   }
 
   .discovery-hero-slide {
-    min-height: 0;
+    min-height: clamp(18rem, 52vh, 26rem);
     aspect-ratio: unset;
-    height: 52vh;
+    height: auto;
   }
 
   .discovery-hero-kicker {
