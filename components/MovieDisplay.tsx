@@ -24,6 +24,7 @@ interface MovieDisplayProps {
     selectedProvider: AIProvider;
     onFetchFullPlot: (title: string, year: string, type: string, provider: AIProvider) => Promise<string>;
     onQuickSearch: (title: string) => void;
+    onOpenSearch?: () => void;
     onOpenPerson?: (id: number, name: string) => void;
     onOpenTitle?: (item: { id: number; mediaType: 'movie' | 'tv' }) => void;
     watchlists: WatchlistFolder[];
@@ -229,6 +230,7 @@ const MovieDisplay: React.FC<MovieDisplayProps> = ({
     selectedProvider,
     onFetchFullPlot,
     onQuickSearch,
+    onOpenSearch,
     onOpenPerson,
     onOpenTitle,
     watchlists,
@@ -740,7 +742,7 @@ const MovieDisplay: React.FC<MovieDisplayProps> = ({
                             <ArrowLeftIcon className="w-4 h-4" /> Go Home
                         </button>
                         <button
-                            onClick={() => onQuickSearch('')} 
+                            onClick={() => onOpenSearch?.()}
                             className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-brand-text-light text-sm font-semibold hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-white/20"
                         >
                             <SearchIcon className="w-4 h-4" /> Search instead
