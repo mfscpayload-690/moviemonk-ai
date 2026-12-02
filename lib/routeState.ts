@@ -4,6 +4,7 @@ export type RouteKind =
   | 'movie'
   | 'tv'
   | 'person'
+  | 'login'
   | 'watchlists'
   | 'settings'
   | 'settings-profile'
@@ -18,43 +19,44 @@ export type ParsedRoute = {
   query?: string;
 };
 
+export function normalizePathname(pathname: string): string {
+  return pathname.replace(/\/+$/, '') || '/';
+}
+
+function parseEntityId(value: string): number | undefined {
+  const id = Number(value);
+  return /^\d+$/.test(value) && Number.isSafeInteger(id) && id > 0 ? id : undefined;
+}
+
 export function parseAppRoute(pathname: string, search: string): ParsedRoute {
-  const normalizedPath = pathname || '/';
-  const params = new URLSearchParams(search || '');
+  const normalizedPath = normalizePathname(pathname).toLowerCase();
+  const params = new URLSearchParams(search);
 
   if (normalizedPath === '/') {
-    const q = params.get('q');
-    const type = params.get('type');
-    const id = params.get('id');
-    
-    if (q) {
-      // Handle typed deep links: ?q=title&type=show&year=year or ?q=name&type=person&id=123
-      if (type === 'show' || type === 'tv') {
-        return { kind: 'search', query: q };
-      }
-      if (type === 'person' && id) {
-        return { kind: 'person', id: Number(id) };
-      }
-      return { kind: 'search', query: q };
-    }
-    return { kind: 'home' };
+    const query = params.get('q');
+    if (!query) return { kind: 'home' };
+
+    // Older share links can address a person directly or run a title search.
+    const id = parseEntityId(params.get('id') || '');
+    return params.get('type') === 'person' && id
+      ? { kind: 'person', id }
+      : { kind: 'search', query };
   }
+
   if (normalizedPath === '/search') return { kind: 'search', query: params.get('q') || '' };
-  if (normalizedPath === '/watchlists') return { kind: 'watchlists' };
+  if (normalizedPath === '/login') return { kind: 'login' };
+  if (/^\/watchlists(?:\/[^/]+|\/share\/[^/]+)?$/.test(normalizedPath)) return { kind: 'watchlists' };
   if (normalizedPath === '/settings') return { kind: 'settings' };
   if (normalizedPath === '/settings/profile') return { kind: 'settings-profile' };
   if (normalizedPath === '/settings/preferences') return { kind: 'settings-preferences' };
   if (normalizedPath === '/auth/callback') return { kind: 'auth-callback' };
   if (normalizedPath === '/onboarding') return { kind: 'onboarding' };
 
-  const movieMatch = normalizedPath.match(/^\/movie\/(\d+)$/);
-  if (movieMatch) return { kind: 'movie', id: Number(movieMatch[1]) };
-
-  const tvMatch = normalizedPath.match(/^\/tv\/(\d+)$/);
-  if (tvMatch) return { kind: 'tv', id: Number(tvMatch[1]) };
-
-  const personMatch = normalizedPath.match(/^\/person\/(\d+)$/);
-  if (personMatch) return { kind: 'person', id: Number(personMatch[1]) };
+  const entity = normalizedPath.match(/^\/(movie|tv|person)\/(\d+)$/);
+  if (entity) {
+    const id = parseEntityId(entity[2]);
+    if (id) return { kind: entity[1] as 'movie' | 'tv' | 'person', id };
+  }
 
   return { kind: 'unknown' };
 }
