@@ -1,71 +1,46 @@
-import React from 'react';
-import { Helmet } from 'react-helmet-async';
-import {
-  DEFAULT_SOCIAL_IMAGE,
-  SITE_NAME,
-  buildAbsoluteUrl,
-  buildPageTitle,
-  toMetaDescription
-} from '../lib/seo';
+import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from 'react';
+import { getPageMetadata, getSeoTags, type EntityMetadata } from '../lib/pageSeo';
 
-interface SeoHeadProps {
-  title: string;
-  description?: string;
-  path?: string;
-  image?: string;
-  type?: string;
-  robots?: string;
-  structuredData?: Array<Record<string, unknown>>;
-  preloadImage?: string;
+const SeoDetails = createContext<(details?: string) => void>(() => {});
+
+export function RouteSeo({ pathname, search, children }: { pathname: string; search: string; children: ReactNode }) {
+  const [serializedDetails, setDetails] = useState<string>();
+
+  useLayoutEffect(() => {
+    const details = serializedDetails ? JSON.parse(serializedDetails) as EntityMetadata : undefined;
+    const preview = document.documentElement.hasAttribute('data-seo-preview');
+    const tags = getSeoTags(getPageMetadata(pathname, search, details), preview);
+
+    const existing = new Map(Array.from(document.head.querySelectorAll('[data-seo]'), (element) => [
+      element.getAttribute('data-seo'), element,
+    ]));
+
+    for (const { key, element, attrs, text } of tags) {
+      const current = existing.get(key);
+      const node = current || document.createElement(element);
+      node.setAttribute('data-seo', key);
+      for (const [name, value] of Object.entries(attrs)) {
+        if (node.getAttribute(name) !== value) node.setAttribute(name, value);
+      }
+      if (text !== undefined && node.textContent !== text) node.textContent = text;
+      if (!current) document.head.appendChild(node);
+      existing.delete(key);
+    }
+    for (const stale of existing.values()) stale.remove();
+  }, [pathname, search, serializedDetails]);
+
+  return <SeoDetails.Provider value={setDetails}>{children}</SeoDetails.Provider>;
 }
 
-const SeoHead: React.FC<SeoHeadProps> = ({
-  title,
-  description,
-  path = '/',
-  image,
-  type = 'website',
-  robots = 'index,follow',
-  structuredData = [],
-  preloadImage
-}) => {
-  const resolvedTitle = buildPageTitle(title);
-  const resolvedDescription = toMetaDescription(description);
-  const resolvedUrl = buildAbsoluteUrl(path);
-  const resolvedImage = buildAbsoluteUrl(image || DEFAULT_SOCIAL_IMAGE);
-  const twitterCard = image ? 'summary_large_image' : 'summary';
+// Detail content supplies facts to the route owner when its data is available.
+export default function SeoHead(details: EntityMetadata) {
+  const setDetails = useContext(SeoDetails);
+  const serialized = JSON.stringify(details);
 
-  return (
-    <Helmet prioritizeSeoTags>
-      <title>{resolvedTitle}</title>
-      <meta name="description" content={resolvedDescription} />
-      <meta name="robots" content={robots} />
-      <link rel="canonical" href={resolvedUrl} />
+  useLayoutEffect(() => {
+    setDetails(serialized);
+    return () => setDetails(undefined);
+  }, [serialized, setDetails]);
 
-      <meta property="og:site_name" content={SITE_NAME} />
-      <meta property="og:locale" content="en_US" />
-      <meta property="og:type" content={type} />
-      <meta property="og:title" content={resolvedTitle} />
-      <meta property="og:description" content={resolvedDescription} />
-      <meta property="og:url" content={resolvedUrl} />
-      <meta property="og:image" content={resolvedImage} />
-
-      <meta name="twitter:card" content={twitterCard} />
-      <meta name="twitter:title" content={resolvedTitle} />
-      <meta name="twitter:description" content={resolvedDescription} />
-      <meta name="twitter:image" content={resolvedImage} />
-
-      {structuredData.map((item, index) => (
-        <script key={`jsonld-${index}`} type="application/ld+json">
-          {JSON.stringify(item)}
-        </script>
-      ))}
-
-      {preloadImage && (
-        <link rel="preload" as="image" href={preloadImage} />
-      )}
-    </Helmet>
-  );
-};
-
-export default SeoHead;
+  return null;
+}
