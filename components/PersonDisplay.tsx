@@ -16,7 +16,7 @@ import type { QuickSaveTitle } from '../lib/quickSave';
 import { buildPersonCardPresentation } from '../services/personPresentation';
 import { TagIcon, WatchedIcon } from './icons';
 import SeoHead from './SeoHead';
-import { buildPersonJsonLd, toMetaDescription } from '../lib/seo';
+import { buildPersonJsonLd, personSeoDescription } from '../lib/seo';
 
 type PersonCreditBuckets = {
   allCredits: PersonCredit[];
@@ -388,7 +388,7 @@ const PersonHero: React.FC<{
         )}
 
         <div className="person-editorial-header">
-          <h2 id="person-profile-title" className="person-editorial-name">{person.name}</h2>
+          <h1 id="person-profile-title" className="person-editorial-name">{person.name}</h1>
 
           {(birthDateAndAge || person.place_of_birth || person.known_for_department) && (
             <div className="person-hero-meta-row" aria-label="Person details">
@@ -444,22 +444,32 @@ const PersonHero: React.FC<{
           <div className="person-hero-known-row" aria-label="Top known works">
             <span className="person-hero-known-label">Known for</span>
             <div className="person-hero-known-list">
-              {topWork.slice(0, 5).map((credit) => (
-                <button
-                  key={`${credit.media_type}-${credit.id}`}
-                  type="button"
-                  className="person-hero-known-chip group/chip"
-                  onClick={() => onOpenCredit?.(credit)}
-                  aria-label={`Open ${credit.title}`}
-                >
-                  {credit.media_type === 'tv' ? (
-                    <Tv size={14} className="person-hero-known-chip-icon" aria-hidden="true" />
-                  ) : (
-                    <Film size={14} className="person-hero-known-chip-icon" aria-hidden="true" />
-                  )}
-                  <span className="person-hero-known-chip-title">{credit.title}</span>
-                </button>
-              ))}
+              {topWork.slice(0, 5).map((credit) => {
+                const target = toOpenTitlePayload(credit);
+                if (!target) return null;
+
+                return (
+                  <a
+                    key={`${target.mediaType}-${target.id}`}
+                    href={`/${target.mediaType}/${target.id}`}
+                    className="person-hero-known-chip group/chip"
+                    onClick={(event) => {
+                      if (!onOpenCredit || event.defaultPrevented || event.button !== 0 ||
+                        event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+                      event.preventDefault();
+                      onOpenCredit(credit);
+                    }}
+                    aria-label={`Open ${credit.title}`}
+                  >
+                    {target.mediaType === 'tv' ? (
+                      <Tv size={14} className="person-hero-known-chip-icon" aria-hidden="true" />
+                    ) : (
+                      <Film size={14} className="person-hero-known-chip-icon" aria-hidden="true" />
+                    )}
+                    <span className="person-hero-known-chip-title">{credit.title}</span>
+                  </a>
+                );
+              })}
               {topWork.length === 0 && <span className="person-hero-known-empty">No top works yet</span>}
             </div>
           </div>
@@ -1029,7 +1039,7 @@ const PersonDisplay: React.FC<{
     <div className="person-editorial-page">
       <SeoHead
         title={person.name}
-        description={toMetaDescription(person.biography, `${person.name} biography, credits, and top works on MovieMonk.`)}
+        description={personSeoDescription(person)}
         path={`/person/${person.id}`}
         image={person.profile_url || undefined}
         type="profile"
