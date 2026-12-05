@@ -12,7 +12,7 @@ import { MigrationModal } from './components/MigrationModal';
 import { NoticeDialog } from './components/BrandedDialogs';
 import { MovieData, QueryComplexity, GroundingSource, AIProvider, SuggestionItem, WatchedTitle, WatchlistSaveReceipt, PersonProfile } from './types';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
-import { apiGet, apiPost } from './lib/apiClient';
+import { ApiError, apiGet, apiPost } from './lib/apiClient';
 import { CheckIcon, ClipboardIcon, EditIcon, Logo, TrashIcon, XMarkIcon, GithubIcon } from './components/icons';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { track } from '@vercel/analytics/react';
@@ -21,11 +21,12 @@ import { useAuth } from './contexts/AuthContext';
 import { VirtualizedList } from './components/VirtualizedList';
 import { initPerfDebug, useRenderCounter } from './lib/perfDebug';
 import { parseAppRoute } from './lib/routeState';
+import { HomeIntroduction } from './components/PublicPageContent';
+import SeoHead from './components/SeoHead';
 import { useWatched } from './hooks/useWatched';
 import { cacheGet, cacheSet, movieCacheKey, personCacheKey } from './lib/sessionCache';
 import { WatchlistIconPicker, WatchlistIconBadge, WATCHLIST_ICON_DEFAULT } from './components/WatchlistIconPicker';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import SeoHead from './components/SeoHead';
 import { SITE_NAME } from './lib/seo';
 import { APP_VERSION } from './lib/appMeta';
 import {
@@ -44,6 +45,14 @@ const debugLog = (...args: any[]) => {
 };
 
 type AppView = 'discovery' | 'search' | 'movie' | 'person';
+type EntityFailure = { path: string; missing: boolean };
+
+function entityFailure(path: string, error: unknown): EntityFailure {
+  // Untyped gateway and provider errors cannot establish that an entity is missing.
+  const missing = error instanceof ApiError && error.status === 404 &&
+    (error.code === 'entity_not_found' || error.code === 'not_found');
+  return { path, missing };
+}
 const GLOBAL_LOADING_MIN_VISIBLE_MS = 300;
 const ACTION_TOAST_MS = 4000;
 const DiscoveryPage = lazy(() => import('./components/DiscoveryPage'));
@@ -61,6 +70,8 @@ type UndoToastState = {
 const App: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const activeRoute = parseAppRoute(location.pathname, location.search);
+  const activeEntityPath = activeRoute.id ? `/${activeRoute.kind}/${activeRoute.id}` : undefined;
   const { user } = useAuth();
   useRenderCounter('App');
   useEffect(() => {
@@ -70,14 +81,19 @@ const App: React.FC = () => {
   const [movieData, setMovieData] = useState<MovieData | null>(null);
   const [personData, setPersonData] = useState<PersonProfile | null>(null);
   const [selectedProvider, setSelectedProvider] = useState<AIProvider>('groq');
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState(Boolean(activeEntityPath));
+  const [failedEntity, setFailedEntity] = useState<EntityFailure>();
   const [error, setError] = useState<string | null>(null);
   const [summaryModal, setSummaryModal] = useState<{ title: string; short?: string; long?: string } | null>(null);
   const [showCopyToast, setShowCopyToast] = useState(false);
   const [actionToast, setActionToast] = useState<UndoToastState | null>(null);
   const [undoingToastId, setUndoingToastId] = useState<number | null>(null);
   const [currentQuery, setCurrentQuery] = useState<string>('');
-  const [currentView, setCurrentView] = useState<AppView>('discovery');
+  const [currentView, setCurrentView] = useState<AppView>(() => {
+    if (activeRoute.kind === 'movie' || activeRoute.kind === 'tv') return 'movie';
+    if (activeRoute.kind === 'person' || activeRoute.kind === 'search') return activeRoute.kind;
+    return 'discovery';
+  });
   const [shortlistCandidates, setShortlistCandidates] = useState<AmbiguousCandidate[] | null>(null);
   const [quickSaveTarget, setQuickSaveTarget] = useState<QuickSaveTitle | null>(null);
   const [quickSaveFolderId, setQuickSaveFolderId] = useState('');
@@ -378,10 +394,12 @@ const App: React.FC = () => {
     titleHint?: string,
     options: { manageLoading?: boolean; skipNavigate?: boolean } = {}
   ) => {
+    const path = `/person/${personId}`;
+    setFailedEntity(undefined);
     const manageLoading = options.manageLoading !== false;
     const shouldNavigate = options.skipNavigate !== true;
     if (shouldNavigate) {
-      navigate(`/person/${personId}`);
+      navigate(path);
     }
 
     // ── Cache check ────────────────────────────────────────────────────────
@@ -397,6 +415,7 @@ const App: React.FC = () => {
         }
       });
       scrollMainContentToTop();
+      if (manageLoading) setIsLoading(false);
       return;
     }
     // ── Fetch ───────────────────────────────────────────────────────────────
@@ -424,7 +443,7 @@ const App: React.FC = () => {
         }
       });
     } catch (e) {
-      setError('Failed to load person details');
+      setFailedEntity(entityFailure(path, e));
     } finally {
       if (manageLoading) {
         setIsLoading(false);
@@ -510,8 +529,10 @@ const App: React.FC = () => {
     provider?: AIProvider,
     options: { skipNavigate?: boolean } = {}
   ) => {
+    const path = `/${item.mediaType}/${item.id}`;
+    setFailedEntity(undefined);
     if (!options.skipNavigate) {
-      navigate(`/${item.mediaType}/${item.id}`);
+      navigate(path);
     }
     scrollMainContentToTop();
 
@@ -575,6 +596,7 @@ const App: React.FC = () => {
         setCurrentView('movie');
         setCurrentQuery(actualData?.title || '');
       });
+      setIsLoading(false);
       return;
     }
     // ── Fetch ───────────────────────────────────────────────────────────────
@@ -597,7 +619,7 @@ const App: React.FC = () => {
       });
     } catch (err: any) {
       emitClientError(err, { context: 'open_title', itemId: item.id });
-      setError('Failed to open title. Please try again.');
+      setFailedEntity(entityFailure(path, err));
     } finally {
       setIsLoading(false);
     }
@@ -773,9 +795,6 @@ const App: React.FC = () => {
       return;
     }
 
-    if (route.kind === 'unknown') {
-      navigate('/', { replace: true });
-    }
   }, [
     location.pathname,
     location.search,
@@ -785,33 +804,17 @@ const App: React.FC = () => {
     selectedProvider
   ]);
 
-  const homeStructuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'MovieMonk AI',
-    alternateName: ['MovieMonk', 'Movie Monk AI'],
-    url: 'https://moviemonk-ai.vercel.app/',
-    description: 'Discover trending movies and TV shows with MovieMonk AI. Intelligent AI-assisted recommendations, cast filmographies, and streaming guides.',
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: 'https://moviemonk-ai.vercel.app/search?q={search_term_string}'
-      },
-      'query-input': 'required name=search_term_string'
+  const failure = failedEntity?.path === activeEntityPath ? failedEntity : undefined;
+  const retryEntity = () => {
+    if (activeRoute.kind === 'person' && activeRoute.id) {
+      void openPersonById(activeRoute.id, undefined, { skipNavigate: true });
+    } else if ((activeRoute.kind === 'movie' || activeRoute.kind === 'tv') && activeRoute.id) {
+      void handleOpenTitle({ id: activeRoute.id, mediaType: activeRoute.kind }, selectedProvider, { skipNavigate: true });
     }
   };
 
   return (
     <>
-      {currentView === 'discovery' && (
-        <SeoHead
-          title="Discover Movies, TV Shows & Streaming Recommendations"
-          description="Browse trending movies and TV shows with MovieMonk AI. Explore smart recommendations, cast filmographies, ratings, and streaming guides."
-          path="/"
-          structuredData={[homeStructuredData]}
-        />
-      )}
       <div className="app-container has-overlay-header">
         {/* Revamped Adaptive Floating Glass Island Header */}
         <AppHeader
@@ -988,15 +991,29 @@ const App: React.FC = () => {
         }
 
         {/* Main Content Area - Full width Featured UI */}
-        <div className="main-content">
+        <main className="main-content">
           <Suspense
-            fallback={
+            fallback={currentView === 'discovery' && parseAppRoute(location.pathname, location.search).kind === 'home' ? <HomeIntroduction /> : (
               <div className="w-full flex items-center justify-center py-10 text-sm text-brand-text-light/80">
                 Loading content…
               </div>
-            }
+            )}
           >
-            {currentView === 'discovery' ? (
+            {failure ? (
+              <div className="flex min-h-[60vh] items-center justify-center p-6 text-center">
+                <div>
+                  {failure.missing && <SeoHead title="Title Not Found" path={failure.path} missing />}
+                  <h1 className="text-xl font-bold text-brand-text-light">
+                    {failure.missing ? 'Details not found' : 'Details temporarily unavailable'}
+                  </h1>
+                  <div className="mt-4 flex justify-center gap-4 text-sm">
+                    {!failure.missing && <button type="button" className="underline" onClick={retryEntity}>Try again</button>}
+                    <a className="underline" href="/search">Search instead</a>
+                    <a className="underline" href="/">Go home</a>
+                  </div>
+                </div>
+              </div>
+            ) : currentView === 'discovery' ? (
               <ErrorBoundary key="discovery">
                 <DiscoveryPage
                   onOpenTitle={(item) => handleOpenTitle(item)}
@@ -1115,7 +1132,7 @@ const App: React.FC = () => {
 
           {/* Revamped Floating Cinematic Footer Island */}
           <AppFooter />
-        </div>
+        </main>
 
       </div >
       {/* Summary Modal */}
