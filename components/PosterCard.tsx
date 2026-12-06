@@ -1,4 +1,4 @@
-import type { FC, KeyboardEvent } from 'react';
+import type { FC, MouseEvent } from 'react';
 import { memo, useCallback, useEffect, useRef } from 'react';
 import { DiscoveryItem } from '../types';
 import RatingDisplay from './RatingDisplay';
@@ -47,8 +47,8 @@ const PosterCard: FC<PosterCardProps> = ({
     onOpenTitle({ id: item.id, mediaType: item.media_type });
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
+  const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
     handleOpen();
   };
@@ -75,14 +75,9 @@ const PosterCard: FC<PosterCardProps> = ({
   return (
     <div
       ref={setCardRefs}
-      role="button"
-      tabIndex={0}
       className={getRevealClassName(isRevealed, 'rise-up', 'discovery-poster-card group')}
       data-reveal-variant="rise-up"
       style={buildRevealStyle(Math.max(0, Math.min(position, 8)) * 60, 420)}
-      onClick={handleOpen}
-      onKeyDown={handleKeyDown}
-      aria-label={`Open ${item.title}${item.year ? ` (${item.year})` : ''}`}
     >
       <div className="discovery-poster-frame relative">
         {item.poster_url ? (
@@ -108,7 +103,7 @@ const PosterCard: FC<PosterCardProps> = ({
             onClick={(e) => { e.stopPropagation(); triggerFeedback('save'); onQuickSaveToWatchlist(item); }}
             aria-label={`Save ${item.title} to watchlist`}
             title="Save to watchlist"
-            className={`absolute top-1.5 left-1.5 z-10 w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 shadow-lg bg-black/50 text-white/70 hover:bg-violet-500/90 hover:text-white hover:scale-110 border border-white/20 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100 mm-action-feedback ${isFeedbackActive('save') ? 'is-feedback-active' : ''}`}
+            className={`absolute top-1.5 left-1.5 z-10 w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 shadow-lg bg-black/50 text-white/70 hover:bg-violet-500/90 hover:text-white hover:scale-110 border border-white/20 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 mm-action-feedback ${isFeedbackActive('save') ? 'is-feedback-active' : ''}`}
           >
             <TagIcon className="w-3.5 h-3.5" />
           </button>
@@ -119,7 +114,7 @@ const PosterCard: FC<PosterCardProps> = ({
             onClick={(e) => { e.stopPropagation(); triggerFeedback('watch'); onToggleWatched(item); }}
             aria-label={isWatched ? 'Mark as unwatched' : 'Mark as watched'}
             title={isWatched ? 'Watched' : 'Mark as watched'}
-            className={`absolute top-1.5 right-1.5 z-10 w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 shadow-lg opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100 mm-action-feedback ${isFeedbackActive('watch') ? 'is-feedback-active' : ''} ${isWatched
+            className={`absolute top-1.5 right-1.5 z-10 w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 shadow-lg opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 mm-action-feedback ${isFeedbackActive('watch') ? 'is-feedback-active' : ''} ${isWatched
                 ? 'bg-green-500 text-white scale-100'
                 : 'bg-black/50 text-white/60 hover:bg-green-500/90 hover:text-white hover:scale-110 border border-white/20'
               }`}
@@ -128,7 +123,14 @@ const PosterCard: FC<PosterCardProps> = ({
           </button>
         )}
       </div>
-      <span className="discovery-poster-title">{item.title}</span>
+      <a
+        className="discovery-poster-title discovery-poster-link"
+        href={`/${item.media_type}/${item.id}`}
+        onClick={handleLinkClick}
+        aria-label={`Open ${item.title}${item.year ? ` (${item.year})` : ''}`}
+      >
+        {item.title}
+      </a>
       <div className="discovery-poster-meta flex items-center justify-between">
         <span>{item.year || 'TBA'}</span>
         <RatingDisplay score={item.rating} size="sm" compact={true} />
