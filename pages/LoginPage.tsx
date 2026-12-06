@@ -26,7 +26,6 @@ const GitHubIcon: React.FC = () => (
   </svg>
 );
 
-import SeoHead from '../components/SeoHead';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -93,7 +92,6 @@ export default function LoginPage() {
 
   return (
     <div className="login-page-shell">
-      <SeoHead title="Sign In" robots="noindex, follow" />
       {/* Cinematic Aurora & Projector Canvas */}
       <CinematicBackground interactiveTarget={interactiveTarget} targetType={targetType} />
 
