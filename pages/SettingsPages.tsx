@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import SeoHead from '../components/SeoHead';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { CheckIcon, InfoIcon, StarIcon, BellIcon, ChevronRightIcon, ShieldIcon, TrashIcon, ClockIcon, GlobeIcon, Logo } from '../components/icons';
 import { ConfirmDialog, NoticeDialog, PromptDialog } from '../components/BrandedDialogs';
@@ -130,7 +129,6 @@ function useSettingsState() {
 function SettingsLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="app-container" style={{ background: '#121212' }}>
-      <SeoHead title="Settings" robots="noindex, follow" />
       <SecondaryHeader backLabel="Back to app" backTo="/" />
       <main className="main-content">
         {children}
@@ -142,7 +140,6 @@ function SettingsLayout({ children }: { children: React.ReactNode }) {
 function SubPageLayout({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="app-container" style={{ background: '#121212' }}>
-      <SeoHead title={title} robots="noindex, follow" />
       <SecondaryHeader title={title} backLabel="Settings" backTo="/settings" />
       <main className="main-content">
         {children}
