@@ -3413,6 +3413,7 @@ a:focus-visible {
 }
 
 .discovery-poster-card {
+    position: relative;
     display: inline-flex;
     flex-direction: column;
     text-align: left;
@@ -3427,6 +3428,8 @@ a:focus-visible {
 
 .discovery-poster-frame {
     position: relative;
+    z-index: 2;
+    pointer-events: none;
     aspect-ratio: 2 / 3;
     border-radius: 11px;
     overflow: hidden;
@@ -3434,14 +3437,17 @@ a:focus-visible {
     box-shadow: 0 5px 18px rgba(0, 0, 0, 0.45);
     background: #151515;
     transition: transform 0.13s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.13s ease-out, border-color 0.13s ease-out;
-    will-change: transform;
 }
 
 .discovery-poster-card:hover .discovery-poster-frame,
-.discovery-poster-card:focus-visible .discovery-poster-frame {
+.discovery-poster-card:focus-within .discovery-poster-frame {
     transform: translateY(-1px) scale(1.01);
     border-color: rgba(255, 255, 255, 0.3);
     box-shadow: 0 7px 14px rgba(0, 0, 0, 0.4);
+}
+
+.discovery-poster-frame button {
+    pointer-events: auto;
 }
 
 .discovery-poster-image {
@@ -3482,7 +3488,7 @@ a:focus-visible {
 }
 
 .discovery-poster-card:hover .discovery-poster-plus,
-.discovery-poster-card:focus-visible .discovery-poster-plus {
+.discovery-poster-card:focus-within .discovery-poster-plus {
     opacity: 1;
     transform: translateY(0);
 }
@@ -3497,6 +3503,19 @@ a:focus-visible {
     line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+}
+
+.discovery-poster-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 11px;
+}
+
+.discovery-poster-link:focus-visible::after {
+    outline: 2px solid var(--discovery-accent, #a78bfa);
+    outline-offset: 2px;
 }
 
 .discovery-poster-meta {
