@@ -14,6 +14,7 @@
     "test": "jest",
     "lint": "tsc --noEmit",
     "check:no-emoji": "node ./scripts/check-no-emoji.js",
+    "check:seo-build": "node scripts/check-seo-build.cjs",
     "seo:sitemap": "node scripts/generate-sitemap.js",
     "seo:indexnow": "node scripts/generate-indexnow.js",
     "seo:ping": "node scripts/ping-indexnow.js",
@@ -33,7 +34,6 @@
     "lucide-react": "^1.33.0",
     "react": "^19.2.1",
     "react-dom": "^19.2.5",
-    "react-helmet-async": "^3.0.0",
     "react-router-dom": "^7.18.2",
     "react-window": "^2.3.0",
     "web-push": "^3.6.7"
