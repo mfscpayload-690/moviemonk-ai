@@ -3,7 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import UserPreferenceEffects from './components/UserPreferenceEffects';
 import ClientObservabilityEffects from './components/ClientObservabilityEffects';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { HomePrerender, NotFoundPage } from './components/PublicPageContent';
+import { NotFoundPage } from './components/PublicPageContent';
 import { RouteSeo } from './components/SeoHead';
 import { parseAppRoute } from './lib/routeState';
 
@@ -39,11 +39,11 @@ export default function AppRoutes() {
   return (
     <RouteSeo pathname={location.pathname} search={location.search}>
       <Suspense
-        fallback={route.kind === 'home' ? <HomePrerender /> : (
+        fallback={
           <div className="min-h-screen bg-brand-bg text-brand-text-light flex items-center justify-center text-sm">
             Loading…
           </div>
-        )}
+        }
       >
         <UserPreferenceEffects />
         <ClientObservabilityEffects />
