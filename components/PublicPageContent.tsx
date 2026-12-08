@@ -1,7 +1,7 @@
 import React from 'react';
 import publicSeo from '../config/public-seo.json';
 
-export function HomeIntroduction() {
+function HomeIntroduction() {
   return (
     <section className="mx-auto w-full max-w-5xl px-5 py-5 text-brand-text-light" aria-labelledby="discovery-intro">
       <h1 id="discovery-intro" className="title-font text-xl font-bold">MovieMonk AI</h1>
