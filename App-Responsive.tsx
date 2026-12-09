@@ -1074,6 +1074,8 @@ const App: React.FC = () => {
                     return res?.summary?.summary_long || "Plot details unavailable";
                   }}
                   onQuickSearch={handleQuickSearch}
+                  onOpenSearch={() => navigate('/search')}
+                  onGoHome={handleGoHome}
                   onOpenPerson={(personId, name) => {
                     void openPersonById(personId, name, { manageLoading: true });
                   }}
