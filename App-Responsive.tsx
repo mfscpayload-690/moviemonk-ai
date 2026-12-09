@@ -21,7 +21,6 @@ import { useAuth } from './contexts/AuthContext';
 import { VirtualizedList } from './components/VirtualizedList';
 import { initPerfDebug, useRenderCounter } from './lib/perfDebug';
 import { parseAppRoute } from './lib/routeState';
-import { HomeIntroduction } from './components/PublicPageContent';
 import SeoHead from './components/SeoHead';
 import { useWatched } from './hooks/useWatched';
 import { cacheGet, cacheSet, movieCacheKey, personCacheKey } from './lib/sessionCache';
@@ -993,11 +992,11 @@ const App: React.FC = () => {
         {/* Main Content Area - Full width Featured UI */}
         <main className="main-content">
           <Suspense
-            fallback={currentView === 'discovery' && parseAppRoute(location.pathname, location.search).kind === 'home' ? <HomeIntroduction /> : (
+            fallback={
               <div className="w-full flex items-center justify-center py-10 text-sm text-brand-text-light/80">
                 Loading content…
               </div>
-            )}
+            }
           >
             {failure ? (
               <div className="flex min-h-[60vh] items-center justify-center p-6 text-center">
