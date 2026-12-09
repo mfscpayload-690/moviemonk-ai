@@ -54,6 +54,7 @@ jobs:
       - name: Run visual smoke checks
         run: |
           node <<'EOF'
+          const assert = require('node:assert/strict');
           const { chromium } = require('playwright');
 
           (async () => {
@@ -109,6 +110,30 @@ jobs:
             }
 
             await page.screenshot({ path: 'ui-smoke-home.png', fullPage: true });
+
+            const site = 'http://127.0.0.1:4173';
+            const canonical = 'https://moviemonk-ai.vercel.app/';
+            const withoutScripts = await browser.newPage({
+              javaScriptEnabled: false,
+              viewport: { width: 390, height: 844 },
+            });
+            await withoutScripts.goto(site, { waitUntil: 'domcontentloaded' });
+            await withoutScripts.getByRole('heading', { name: 'MovieMonk AI', exact: true }).waitFor();
+            assert.equal(await withoutScripts.locator('link[rel="canonical"]').getAttribute('href'), canonical);
+            assert.equal(await withoutScripts.getByRole('link', { name: 'Interstellar', exact: true }).count(), 1);
+            await withoutScripts.close();
+
+            await page.getByRole('heading', { name: 'MovieMonk AI', exact: true }).waitFor();
+            assert.deepEqual(await page.locator('head title').allTextContents(), [
+              'MovieMonk AI — Discover Movies, TV Shows & AI Recommendations',
+            ]);
+            assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), canonical);
+            assert.equal(await page.locator('meta[name="description"]').count(), 1);
+
+            await page.goto(site + '/login', { waitUntil: 'domcontentloaded' });
+            await page.waitForFunction(() => document.title.startsWith('Sign In'));
+            assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex, follow');
+            assert.equal(await page.locator('link[rel="canonical"]').count(), 0);
 
             if (consoleErrors.length > 0) {
               console.log('Console errors captured during smoke test:');
