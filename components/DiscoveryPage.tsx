@@ -1,4 +1,3 @@
-import { HomeIntroduction } from './PublicPageContent';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { track } from '@vercel/analytics/react';
 import { Sparkles } from 'lucide-react';
@@ -253,9 +252,6 @@ const DiscoveryPage: React.FC<DiscoveryPageProps> = ({ onOpenTitle, onRunQuery, 
   return (
     <div className={`discovery-page animate-fade-in ${cardDensity === 'compact' ? 'is-compact' : 'is-rich'}`}>
       <HeroSpotlight items={heroCandidates} isLoading={isLoading} onOpenTitle={onOpenTitle} isWatched={isWatched} onToggleWatched={onToggleWatched} onQuickSaveToWatchlist={onQuickSaveToWatchlist} />
-
-
-      <HomeIntroduction />
 
       {error && (
         <section className="discovery-error" role="alert">
