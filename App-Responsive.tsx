@@ -104,6 +104,7 @@ const App: React.FC = () => {
   const quickSaveDialogRef = useRef<HTMLDivElement | null>(null);
   const quickSavePreviousFocusRef = useRef<HTMLElement | null>(null);
   const lastHandledRouteRef = useRef<string>('');
+  const entityRequestRef = useRef<AbortController | null>(null);
   const actionToastTimeoutRef = useRef<number | null>(null);
   const lastSearchQueryRef = useRef<string | null>(null);
   const {
@@ -388,14 +389,34 @@ const App: React.FC = () => {
     }
   }, []);
 
+  const beginEntityLoad = useCallback(() => {
+    entityRequestRef.current?.abort();
+    const request = new AbortController();
+    entityRequestRef.current = request;
+    setFailedEntity(undefined);
+    setError(null);
+    return request;
+  }, []);
+
+  const finishEntityLoad = useCallback((request: AbortController) => {
+    if (entityRequestRef.current !== request) return;
+    entityRequestRef.current = null;
+    setIsLoading(false);
+  }, []);
+
+  useEffect(() => () => {
+    entityRequestRef.current?.abort();
+    entityRequestRef.current = null;
+    lastHandledRouteRef.current = '';
+  }, []);
+
   const openPersonById = useCallback(async (
     personId: number,
     titleHint?: string,
-    options: { manageLoading?: boolean; skipNavigate?: boolean } = {}
+    options: { skipNavigate?: boolean } = {}
   ) => {
     const path = `/person/${personId}`;
-    setFailedEntity(undefined);
-    const manageLoading = options.manageLoading !== false;
+    const request = beginEntityLoad();
     const shouldNavigate = options.skipNavigate !== true;
     if (shouldNavigate) {
       navigate(path);
@@ -414,7 +435,7 @@ const App: React.FC = () => {
         }
       });
       scrollMainContentToTop();
-      if (manageLoading) setIsLoading(false);
+      finishEntityLoad(request);
       return;
     }
     // ── Fetch ───────────────────────────────────────────────────────────────
@@ -428,12 +449,10 @@ const App: React.FC = () => {
     });
     scrollMainContentToTop();
 
-    if (manageLoading) {
-      setIsLoading(true);
-      setError(null);
-    }
+    setIsLoading(true);
     try {
-      const data = await apiGet<any>(`/api/person/${personId}`);
+      const data = await apiGet<any>(`/api/person/${personId}`, undefined, request.signal);
+      if (request.signal.aborted) return;
       cacheSet('person', personCacheKey(personId), data);
       startTransition(() => {
         setPersonData(data);
@@ -442,16 +461,14 @@ const App: React.FC = () => {
         }
       });
     } catch (e) {
-      setFailedEntity(entityFailure(path, e));
+      if (!request.signal.aborted) setFailedEntity(entityFailure(path, e));
     } finally {
-      if (manageLoading) {
-        setIsLoading(false);
-      }
+      finishEntityLoad(request);
     }
-  }, [navigate, scrollMainContentToTop]);
+  }, [beginEntityLoad, finishEntityLoad, navigate, scrollMainContentToTop]);
 
   const loadPersonFromShare = async (personId: number) => {
-    await openPersonById(personId, undefined, { manageLoading: true });
+    await openPersonById(personId);
   };
 
   const handleShare = useCallback(async () => {
@@ -529,7 +546,7 @@ const App: React.FC = () => {
     options: { skipNavigate?: boolean } = {}
   ) => {
     const path = `/${item.mediaType}/${item.id}`;
-    setFailedEntity(undefined);
+    const request = beginEntityLoad();
     if (!options.skipNavigate) {
       navigate(path);
     }
@@ -595,7 +612,7 @@ const App: React.FC = () => {
         setCurrentView('movie');
         setCurrentQuery(actualData?.title || '');
       });
-      setIsLoading(false);
+      finishEntityLoad(request);
       return;
     }
     // ── Fetch ───────────────────────────────────────────────────────────────
@@ -605,11 +622,9 @@ const App: React.FC = () => {
       setCurrentView('movie');
     });
     setIsLoading(true);
-    setError(null);
     try {
-      const response = await apiGet<any>(
-        `/api/details/${item.mediaType}/${item.id}`
-      );
+      const response = await apiGet<any>(`/api/details/${item.mediaType}/${item.id}`, undefined, request.signal);
+      if (request.signal.aborted) return;
       const detailsData = normalizeTvShow(response.data);
       cacheSet('movie', cKey, detailsData);
       startTransition(() => {
@@ -617,12 +632,13 @@ const App: React.FC = () => {
         setCurrentQuery(detailsData?.title || '');
       });
     } catch (err: any) {
+      if (request.signal.aborted) return;
       emitClientError(err, { context: 'open_title', itemId: item.id });
       setFailedEntity(entityFailure(path, err));
     } finally {
-      setIsLoading(false);
+      finishEntityLoad(request);
     }
-  }, [navigate, scrollMainContentToTop, selectedProvider]);
+  }, [beginEntityLoad, finishEntityLoad, navigate, scrollMainContentToTop, selectedProvider]);
 
   const handleSendMessage = useCallback(async (
     message: string,
@@ -726,13 +742,11 @@ const App: React.FC = () => {
   }, []);
 
   const handleSuggestionSelect = useCallback(async (suggestion: SuggestionItem) => {
-    setIsLoading(true);
-    setError(null);
     setCurrentQuery(suggestion.title);
 
     try {
       if (suggestion.type === 'person') {
-        await openPersonById(Number(suggestion.id), suggestion.title, { manageLoading: false });
+        await openPersonById(Number(suggestion.id), suggestion.title);
       } else {
         const mediaType = suggestion.media_type === 'tv' ? 'tv' : 'movie';
         await handleOpenTitle({ id: suggestion.id, mediaType }, selectedProvider);
@@ -740,8 +754,6 @@ const App: React.FC = () => {
     } catch (err: any) {
       emitClientError(err, { context: 'suggestion_select', suggestion });
       setError('Failed to load the selected item. Please try again.');
-    } finally {
-      setIsLoading(false);
     }
   }, [handleOpenTitle, openPersonById, selectedProvider]);
 
@@ -767,6 +779,14 @@ const App: React.FC = () => {
 
     const route = parseAppRoute(location.pathname, location.search);
 
+    if (route.kind === 'home' || route.kind === 'search') {
+      const request = entityRequestRef.current;
+      if (request) {
+        request.abort();
+        finishEntityLoad(request);
+      }
+    }
+
     if (route.kind === 'home') {
       setCurrentView('discovery');
       return;
@@ -790,13 +810,14 @@ const App: React.FC = () => {
     }
 
     if (route.kind === 'person' && route.id) {
-      void openPersonById(route.id, undefined, { manageLoading: true, skipNavigate: true });
+      void openPersonById(route.id, undefined, { skipNavigate: true });
       return;
     }
 
   }, [
     location.pathname,
     location.search,
+    finishEntityLoad,
     navigate,
     openPersonById,
     handleOpenTitle,
@@ -1036,7 +1057,7 @@ const App: React.FC = () => {
                   onSearchQuery={(nextQuery) => handleSendMessage(nextQuery, QueryComplexity.SIMPLE)}
                   onOpenTitle={(item) => handleOpenTitle(item)}
                   onOpenPerson={(personId, name) => {
-                    void openPersonById(personId, name, { manageLoading: true });
+                    void openPersonById(personId, name);
                   }}
                   isWatched={(id, mediaType) => isWatched(String(id), mediaType)}
                   onToggleWatched={(item) => { void runWatchedToggle({
@@ -1058,7 +1079,7 @@ const App: React.FC = () => {
                   onBriefMe={handleBriefMe}
                   onOpenTitle={(item) => handleOpenTitle(item, selectedProvider)}
                   onOpenPerson={(personId, name) => {
-                    void openPersonById(personId, name, { manageLoading: true });
+                    void openPersonById(personId, name);
                   }}
                   isWatched={(id, mediaType) => isWatched(String(id), mediaType)}
                   onToggleWatched={(item) => { void runWatchedToggle({
@@ -1093,7 +1114,7 @@ const App: React.FC = () => {
                   onOpenSearch={() => navigate('/search')}
                   onGoHome={handleGoHome}
                   onOpenPerson={(personId, name) => {
-                    void openPersonById(personId, name, { manageLoading: true });
+                    void openPersonById(personId, name);
                   }}
                   onOpenTitle={(item) => handleOpenTitle(item, selectedProvider)}
                 watchlists={watchlists}
