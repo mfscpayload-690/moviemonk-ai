@@ -38,8 +38,12 @@ test('utility, entity and error documents have independent initial indexation si
       assert.match(html, /name="robots" content="noindex, follow"/);
     }
   }
-  assert.match(read('404.html'), /<h1\b[^>]*>Page not found<\/h1>/i);
-  assert.doesNotMatch(read('404.html'), /<script\b|rel="modulepreload"/);
+  const notFound = read('404.html');
+  assert.match(notFound, /<h1\b[^>]*>Page not found<\/h1>/i);
+  assert.doesNotMatch(notFound, /<script\b|rel="modulepreload"/i);
+  const stylesheets = [...notFound.matchAll(/<link rel="stylesheet" href="\/([^"]+\.css)">/g)];
+  assert.ok(stylesheets.length > 0, 'The static 404 must load the application stylesheet.');
+  for (const [, file] of stylesheets) assert.ok(read(file), file);
 });
 
 test('build serves the deterministic curated sitemap', () => {

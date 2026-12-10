@@ -36,6 +36,11 @@ const PosterCard: FC<PosterCardProps> = ({
   const cardRef = useRef<HTMLDivElement | null>(null);
   const { ref: revealRef, isRevealed } = useScrollReveal<HTMLDivElement>();
   const { triggerFeedback, isFeedbackActive } = useActionFeedback();
+  const id = typeof item.id === 'number' ? Number(item.id) : NaN;
+  const mediaType = item.media_type === 'tv' ? 'tv' : item.media_type === 'movie' ? 'movie' : undefined;
+  const href = mediaType && Number.isSafeInteger(id) && id > 0
+    ? (mediaType === 'tv' ? '/tv/' : '/movie/') + encodeURIComponent(id)
+    : undefined;
 
   const setCardRefs = useCallback((node: HTMLDivElement | null) => {
     cardRef.current = node;
@@ -43,8 +48,9 @@ const PosterCard: FC<PosterCardProps> = ({
   }, [revealRef]);
 
   const handleOpen = () => {
+    if (!href || !mediaType) return;
     onOpen?.(item, sectionKey, position);
-    onOpenTitle({ id: item.id, mediaType: item.media_type });
+    onOpenTitle({ id, mediaType });
   };
 
   const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -123,14 +129,18 @@ const PosterCard: FC<PosterCardProps> = ({
           </button>
         )}
       </div>
-      <a
-        className="discovery-poster-title discovery-poster-link"
-        href={`/${item.media_type}/${item.id}`}
-        onClick={handleLinkClick}
-        aria-label={`Open ${item.title}${item.year ? ` (${item.year})` : ''}`}
-      >
-        {item.title}
-      </a>
+      {href ? (
+        <a
+          className="discovery-poster-title discovery-poster-link"
+          href={href}
+          onClick={handleLinkClick}
+          aria-label={`Open ${item.title}${item.year ? ` (${item.year})` : ''}`}
+        >
+          {item.title}
+        </a>
+      ) : (
+        <span className="discovery-poster-title">{item.title}</span>
+      )}
       <div className="discovery-poster-meta flex items-center justify-between">
         <span>{item.year || 'TBA'}</span>
         <RatingDisplay score={item.rating} size="sm" compact={true} />

@@ -38,21 +38,39 @@ export function prerenderSeo(mode: string): Plugin {
           this.error('SEO prerender could not find the HTML template markers.');
         }
 
-        const render = (page: PageMetadata, body = '', extraHead = '', html = template) =>
-          html.replace('<!--app-head-->', () => [renderHead(page, preview), extraHead].filter(Boolean).join('\n  '))
+        const render = (page: PageMetadata, body = '', extraHead = '') =>
+          template.replace('<!--app-head-->', () => [renderHead(page, preview), extraHead].filter(Boolean).join('\n  '))
             .replace('<!--app-content-->', () => body);
 
         entry.source = render(getPageMetadata('/', ''), renderToStaticMarkup(<HomePrerender />), verification);
         this.emitFile({ type: 'asset', fileName: 'app-shell.html', source: render({ title: SITE_NAME }) });
         this.emitFile({ type: 'asset', fileName: 'utility-shell.html', source: render({ title: SITE_NAME, robots: NOINDEX }) });
 
-        const staticTemplate = template
-          .replace(/<script\b[^>]*type="module"[^>]*><\/script>/g, '')
-          .replace(/<link\b[^>]*rel="modulepreload"[^>]*>/g, '');
+        const stylesheets = new Set<string>();
+        for (const output of Object.values(bundle)) {
+          if (output.type !== 'chunk' || !output.isEntry) continue;
+          for (const css of output.viteMetadata?.importedCss ?? []) stylesheets.add(css);
+        }
+        const stylesheetTags = [...stylesheets].map(
+          (css) => `<link rel="stylesheet" href="/${escapeXml(css)}">`,
+        ).join('\n  ');
+        const notFoundHead = renderHead(getPageMetadata('/404.html', ''), preview);
         this.emitFile({
           type: 'asset',
           fileName: '404.html',
-          source: render(getPageMetadata('/404.html', ''), renderToStaticMarkup(<NotFoundPage />), '', staticTemplate),
+          source: `<!DOCTYPE html>
+<html lang="en"${preview ? ' data-seo-preview' : ''}>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/asset/favicon.ico">
+  ${notFoundHead}
+  ${stylesheetTags}
+</head>
+<body class="bg-brand-bg text-brand-text-light font-sans">
+  ${renderToStaticMarkup(<NotFoundPage />)}
+</body>
+</html>`,
         });
       },
     },
