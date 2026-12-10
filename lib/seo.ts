@@ -1,10 +1,10 @@
 import type { MovieData } from '../types';
+import publicSeo from '../config/public-seo.json';
 
 type SeoPersonPayload = {
   person: {
     id: number;
     name: string;
-    biography?: string;
     birthday?: string;
     place_of_birth?: string;
     profile_url?: string;
@@ -15,12 +15,10 @@ type SeoPersonPayload = {
     title: string;
     media_type?: 'movie' | 'tv';
   }>;
-  known_for_tags?: string[];
-  sources?: Array<{ url: string }>;
 };
 
 export const SITE_NAME = 'MovieMonk AI';
-export const SITE_URL = 'https://moviemonk-ai.vercel.app';
+export const SITE_URL = publicSeo.origin;
 export const DEFAULT_DESCRIPTION = 'Discover trending movies and TV shows, then dive deeper with MovieMonk AI\'s intelligent recommendations, cast details, ratings, and streaming guides.';
 export const DEFAULT_SOCIAL_IMAGE = `${SITE_URL}/asset/android-chrome-512x512.png`;
 
@@ -63,47 +61,28 @@ export function escapeXml(value: string): string {
     .replace(/'/g, '&apos;');
 }
 
-function normalizeRatingValue(score: string): number | null {
-  const normalized = String(score || '').trim();
-  if (!normalized) return null;
-
-  const outOfTenMatch = normalized.match(/(\d+(?:\.\d+)?)\s*\/\s*10/i);
-  if (outOfTenMatch) return Number(outOfTenMatch[1]);
-
-  const percentMatch = normalized.match(/(\d+(?:\.\d+)?)\s*%/);
-  if (percentMatch) return Math.round((Number(percentMatch[1]) / 10) * 10) / 10;
-
-  const plainNumber = Number(normalized);
-  if (Number.isFinite(plainNumber)) {
-    return plainNumber > 10 ? Math.round((plainNumber / 10) * 10) / 10 : plainNumber;
-  }
-
-  return null;
-}
-
 export function buildMovieJsonLd(movie: MovieData): Record<string, unknown> {
   const isTv = Boolean(movie.tvShow);
-  const description = toMetaDescription(movie.summary_short || movie.summary_medium);
+  const description = toMetaDescription(stripHtmlTags(movie.summary_short || movie.summary_medium), `${movie.title} on ${SITE_NAME}.`);
   const directorName = movie.crew?.director?.trim();
   const writerName = movie.crew?.writer?.trim();
-  const aggregateRatingSource = Array.isArray(movie.ratings)
-    ? movie.ratings.find((rating) => rating.source.toLowerCase().includes('imdb') || rating.source.toLowerCase().includes('tmdb'))
-    : undefined;
-  const aggregateRatingValue = aggregateRatingSource ? normalizeRatingValue(aggregateRatingSource.score) : null;
+  const url = buildAbsoluteUrl(`/${isTv ? 'tv' : 'movie'}/${movie.tmdb_id || ''}`);
+  const image = safeImgUrl(movie.poster_url) || safeImgUrl(movie.backdrop_url);
 
   const baseData: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': isTv ? 'TVSeries' : 'Movie',
     name: movie.title,
     description,
-    image: movie.poster_url || movie.backdrop_url || DEFAULT_SOCIAL_IMAGE,
-    url: buildAbsoluteUrl(`/${isTv ? 'tv' : 'movie'}/${movie.tmdb_id || ''}`),
+    '@id': `${url}#title`,
+    image: image ? buildAbsoluteUrl(image) : undefined,
+    url,
     genre: Array.isArray(movie.genres) ? movie.genres : undefined,
     inLanguage: movie.language || undefined
   };
 
-  if (movie.year) {
-    baseData.datePublished = movie.year;
+  if (isTv && movie.tvShow?.premiered && /^\d{4}-\d{2}-\d{2}$/.test(movie.tvShow.premiered)) {
+    baseData.datePublished = movie.tvShow.premiered;
   }
 
   if (movie.cast?.length) {
@@ -127,20 +106,19 @@ export function buildMovieJsonLd(movie: MovieData): Record<string, unknown> {
     };
   }
 
-  if (aggregateRatingValue !== null) {
-    baseData.aggregateRating = {
-      '@type': 'AggregateRating',
-      ratingValue: aggregateRatingValue,
-      bestRating: 10,
-      worstRating: 0
-    };
-  }
-
   return baseData;
 }
 
+export function personSeoDescription(person: SeoPersonPayload['person']): string {
+  return `Explore ${person.name}’s biography, filmography, and credits on ${SITE_NAME}.`;
+}
+
 export function buildPersonJsonLd(data: SeoPersonPayload): Record<string, unknown> {
-  const notableWork = (data.top_work || []).slice(0, 6).map((credit) => ({
+  const url = buildAbsoluteUrl(`/person/${data.person.id}`);
+  const image = safeImgUrl(data.person.profile_url);
+  const notableWork = (data.top_work || []).filter((credit) =>
+    Number.isSafeInteger(credit.id) && credit.id > 0 && Boolean(credit.title)
+  ).slice(0, 6).map((credit) => ({
     '@type': credit.media_type === 'tv' ? 'TVSeries' : 'Movie',
     name: credit.title,
     url: buildAbsoluteUrl(`/${credit.media_type === 'tv' ? 'tv' : 'movie'}/${credit.id}`)
@@ -150,9 +128,10 @@ export function buildPersonJsonLd(data: SeoPersonPayload): Record<string, unknow
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: data.person.name,
-    description: toMetaDescription(data.person.biography, `${data.person.name} filmography and biography on ${SITE_NAME}.`),
-    image: data.person.profile_url || DEFAULT_SOCIAL_IMAGE,
-    url: buildAbsoluteUrl(`/person/${data.person.id}`),
+    '@id': `${url}#person`,
+    description: personSeoDescription(data.person),
+    image: image ? buildAbsoluteUrl(image) : undefined,
+    url,
     birthDate: data.person.birthday || undefined,
     birthPlace: data.person.place_of_birth
       ? {
@@ -161,8 +140,6 @@ export function buildPersonJsonLd(data: SeoPersonPayload): Record<string, unknow
         }
       : undefined,
     jobTitle: data.person.known_for_department || undefined,
-    knowsAbout: Array.isArray(data.known_for_tags) ? data.known_for_tags : undefined,
-    sameAs: Array.isArray(data.sources) ? data.sources.map((source) => source.url).filter(Boolean) : undefined,
     notableWork: notableWork.length > 0 ? notableWork : undefined
   };
 }

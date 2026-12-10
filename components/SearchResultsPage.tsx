@@ -7,8 +7,6 @@ import { TagIcon, WatchedIcon } from './icons';
 import { useActionFeedback } from '../hooks/useActionFeedback';
 import { useAdaptiveImageTone } from '../hooks/useAdaptiveImageTone';
 import { buildRevealStyle, getRevealClassName, useScrollReveal } from '../hooks/useScrollReveal';
-import SeoHead from './SeoHead';
-import { toMetaDescription } from '../lib/seo';
 import { emitClientEvent } from '../services/clientObservability';
 import { applyRankingFeedback, recordQueryFeedback, recordResultFeedback } from '../services/rankingFeedback';
 import { streamGroqText } from '../services/groqService';
@@ -464,17 +462,6 @@ const SearchResultsPage: React.FC<SearchResultsPageProps> = ({
   const renderDidYouMean = !isVibeMode && payload?.did_you_mean && payload.did_you_mean.length > 0
     ? payload.did_you_mean
     : [];
-  const searchDescription = payload?.hero
-    ? toMetaDescription(
-        heroAiSnippet ||
-        payload.hero.summary_snippet ||
-        payload.hero.overview ||
-        `Search results for ${query.trim()} on MovieMonk.`
-      )
-    : payload?.vibe
-      ? `${payload.vibe.summary}. Search MovieMonk for "${query.trim()}" across movies, TV shows, actors, and directors.`
-    : `Search MovieMonk for "${query.trim()}" across movies, TV shows, actors, and directors.`;
-
   const handleResultFeedback = (item: SearchResult, signal: 'up' | 'down') => {
     recordResultFeedback(query, item, signal);
     setRankingRefreshToken((value) => value + 1);
@@ -492,15 +479,6 @@ const SearchResultsPage: React.FC<SearchResultsPageProps> = ({
 
   return (
     <div className="search-page-shell">
-      {query.trim() && (
-        <SeoHead
-          title={`Search results for "${query.trim()}"`}
-          description={searchDescription}
-          path={`/search?q=${encodeURIComponent(query.trim())}`}
-          image={payload?.hero?.poster_url || payload?.hero?.backdrop_url || undefined}
-          robots="noindex,follow"
-        />
-      )}
       {query.trim() && isLoading && !payload && (
         <div className="search-skeletons-container space-y-8 animate-fade-in p-4 max-w-7xl mx-auto w-full">
           {/* Best Match Skeleton */}

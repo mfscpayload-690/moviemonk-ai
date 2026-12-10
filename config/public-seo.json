@@ -1,0 +1,8 @@
+{
+  "origin": "https://moviemonk-ai.vercel.app",
+  "featured": [
+    { "type": "movie", "id": 157336, "name": "Interstellar" },
+    { "type": "tv", "id": 1399, "name": "Game of Thrones" },
+    { "type": "person", "id": 6193, "name": "Leonardo DiCaprio" }
+  ]
+}

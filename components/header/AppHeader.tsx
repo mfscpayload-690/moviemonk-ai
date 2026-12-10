@@ -149,10 +149,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             aria-label="Go to discovery home"
           >
             <Logo className="w-8 h-8 sm:w-9 sm:h-9 text-primary drop-shadow-glow flex-shrink-0" />
-            <h1 className="brand-signature title-font text-lg sm:text-2xl font-bold tracking-tight select-none hidden md:inline-flex" aria-label="MovieMonk">
+            <span className="brand-signature title-font text-lg sm:text-2xl font-bold tracking-tight select-none hidden md:inline-flex" aria-label="MovieMonk">
               <span className="brand-signature-movie">Movie</span>
               <span className="brand-signature-monk">Monk</span>
-            </h1>
+            </span>
           </button>
         </div>
 

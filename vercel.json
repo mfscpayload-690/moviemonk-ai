@@ -4,6 +4,7 @@
   "framework": "vite",
   "installCommand": "npm install",
   "devCommand": "npm run dev",
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/:path*",
@@ -15,15 +16,78 @@
       ],
       "destination": "https://moviemonk-ai.vercel.app/:path*",
       "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "q",
+          "value": ".+"
+        },
+        {
+          "type": "query",
+          "key": "type",
+          "value": "person"
+        },
+        {
+          "type": "query",
+          "key": "id",
+          "value": "(?<personId>0*[1-9][0-9]{0,15})"
+        }
+      ],
+      "destination": "/person/:personId",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "q",
+          "value": ".+"
+        }
+      ],
+      "destination": "/search",
+      "permanent": false
     }
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/:kind(movie|tv|person)/:id(0*[1-9][0-9]{0,15})",
+      "destination": "/app-shell.html"
+    },
+    {
+      "source": "/:page(search|login|onboarding)",
+      "destination": "/utility-shell.html"
+    },
+    {
+      "source": "/auth/callback",
+      "destination": "/utility-shell.html"
+    },
+    {
+      "source": "/settings/:tab(profile|preferences)?",
+      "destination": "/utility-shell.html"
+    },
+    {
+      "source": "/watchlists/:folder?",
+      "destination": "/utility-shell.html"
+    },
+    {
+      "source": "/watchlists/share/:token",
+      "destination": "/utility-shell.html"
     }
   ],
   "headers": [
+    {
+      "source": "/app-shell.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
     {
       "source": "/assets/(.*)",
       "headers": [
