@@ -6,7 +6,7 @@ The approved frontend changes are on `fix/google-seo-recovery`, based on `d8d320
 
 The owner’s Search Console export lists the canonical homepage as the single affected URL on all 82 recorded days from September 14 through December 4, 2026, under **All known pages**. The last recorded crawl was November 22. The exact indexing exclusion category and Google-selected canonical remain unverified. The affected-page history began before the October 23 SEO commits, so those commits cannot explain when the issue first appeared in this export. The December 9 Rich Results Test fetched the homepage successfully and detected one valid Software Apps item with a non-critical warning. [Shared Rich Results Test](https://search.google.com/test/rich-results/result?id=HMPmGQ4itMixEdVeZcZ5qA)
 
-The live baseline served identical initial HTML for the homepage, successful entity pages, utility routes and unknown URLs. Missing and unknown URLs still returned 200. Successful entity renders supplied an entity canonical alongside duplicate homepage metadata. One invalid numeric movie probe showed a not-found view with indexable metadata after its API returned 502. The [recovery plan](SEO_RECOVERY_PLAN.md) records the full production baseline, Git history and original severity assessment.
+The live baseline served identical initial HTML for the homepage, successful entity pages, utility routes and unknown URLs. Missing and unknown URLs still returned 200. Successful entity renders supplied an entity canonical alongside duplicate homepage metadata. One invalid numeric movie probe showed a not-found view with indexable metadata after its API returned 502.
 
 ## Implemented changes
 
