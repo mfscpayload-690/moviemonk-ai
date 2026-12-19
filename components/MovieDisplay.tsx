@@ -811,7 +811,7 @@ const MovieDisplay: React.FC<MovieDisplayProps> = ({
                                             ? new Date(rev.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
                                             : null;
                                         return (
-                                            <div key={rev.id} className="flex flex-col rounded-2xl p-5 bg-brand-surface/60 backdrop-blur-md border border-white/10 hover:border-brand-primary/30 hover:bg-brand-surface/80 transition-all duration-300 shadow-xl group">
+                                            <div key={rev.id} className="flex flex-col rounded-2xl p-5 bg-brand-surface/60 backdrop-blur-md border border-white/10 hover:border-brand-primary/30 hover:bg-brand-surface/80 transition-[background-color,border-color,color,opacity,transform,scale] duration-300 shadow-xl group">
                                                 {/* Author row */}
                                                 <div className="flex items-start gap-3 mb-4">
                                                     {/* Avatar */}
@@ -1834,7 +1834,7 @@ const MovieDisplay: React.FC<MovieDisplayProps> = ({
                                     const prev = (idx - 1 + safeExtraImages.length) % safeExtraImages.length;
                                     setSelectedImage(safeExtraImages[prev]);
                                 }}
-                                className="absolute left-1.5 z-20 flex md:hidden items-center justify-center p-2 rounded-full bg-black/40 text-white/50 border border-white/5 backdrop-blur-xs active:scale-95 transition-all"
+                                className="absolute left-1.5 z-20 flex md:hidden items-center justify-center p-2 rounded-full bg-black/40 text-white/50 border border-white/5 backdrop-blur-xs active:scale-95 transition-[background-color,border-color,color,opacity,transform,scale]"
                                 aria-label="Previous image"
                             >
                                 <ArrowLeftIcon className="w-4 h-4" />
@@ -1872,7 +1872,7 @@ const MovieDisplay: React.FC<MovieDisplayProps> = ({
                                     const next = (idx + 1) % safeExtraImages.length;
                                     setSelectedImage(safeExtraImages[next]);
                                 }}
-                                className="absolute right-1.5 z-20 flex md:hidden items-center justify-center p-2 rounded-full bg-black/40 text-white/50 border border-white/5 backdrop-blur-xs active:scale-95 transition-all"
+                                className="absolute right-1.5 z-20 flex md:hidden items-center justify-center p-2 rounded-full bg-black/40 text-white/50 border border-white/5 backdrop-blur-xs active:scale-95 transition-[background-color,border-color,color,opacity,transform,scale]"
                                 aria-label="Next image"
                             >
                                 <ArrowRightIcon className="w-4 h-4" />
