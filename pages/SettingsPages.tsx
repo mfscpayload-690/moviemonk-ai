@@ -24,7 +24,7 @@ import {
 } from '../services/userSettingsService';
 import { getAuthAvatarUrl, getAuthDisplayName, getAuthProviderLabel } from '../lib/authIdentity';
 import { safeImgUrl, sanitizeImgUrl } from '../lib/seo';
-import { SecondaryHeader } from '../components/header/SecondaryHeader';
+import { AppHeader } from '../components/header/AppHeader';
 
 /* ────────────────────────────────────────────
    Constants
@@ -126,21 +126,15 @@ function useSettingsState() {
    Reusable tiny components
    ──────────────────────────────────────────── */
 
-function SettingsLayout({ children }: { children: React.ReactNode }) {
+function SettingsLayout({ children, isSubPage = false }: { children: React.ReactNode; isSubPage?: boolean }) {
   return (
     <div className="app-container" style={{ background: '#121212' }}>
-      <SecondaryHeader backLabel="Back to app" backTo="/" />
-      <main className="main-content">
-        {children}
-      </main>
-    </div>
-  );
-}
-
-function SubPageLayout({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="app-container" style={{ background: '#121212' }}>
-      <SecondaryHeader title={title} backLabel="Settings" backTo="/settings" />
+      <AppHeader
+        mode="back"
+        backLabel={isSubPage ? 'Settings' : undefined}
+        backTo={isSubPage ? '/settings' : undefined}
+        showMobileWordmark={!isSubPage}
+      />
       <main className="main-content">
         {children}
       </main>
@@ -740,7 +734,7 @@ export function ProfileSettingsPage() {
   }, [user, loading, navigate]);
 
   if (loading) {
-    return <SubPageLayout title="Profile"><SettingsSubPageSkeleton /></SubPageLayout>;
+    return <SettingsLayout isSubPage><SettingsSubPageSkeleton /></SettingsLayout>;
   }
 
   if (!user) return null;
@@ -749,7 +743,7 @@ export function ProfileSettingsPage() {
   const email = user.email || '';
 
   return (
-    <SubPageLayout title="Profile">
+    <SettingsLayout isSubPage>
       <div className="mm-settings-body">
         {/* Avatar */}
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 24 }}>
@@ -804,7 +798,7 @@ export function ProfileSettingsPage() {
         </button>
         {saveMessage && <SaveStatusMessage message={saveMessage} />}
       </div>
-    </SubPageLayout>
+    </SettingsLayout>
   );
 }
 
@@ -861,13 +855,13 @@ export function PreferenceSettingsPage() {
   }, [user, loading, navigate]);
 
   if (loading) {
-    return <SubPageLayout title="Preferences"><SettingsSubPageSkeleton /></SubPageLayout>;
+    return <SettingsLayout isSubPage><SettingsSubPageSkeleton /></SettingsLayout>;
   }
 
   if (!user) return null;
 
   return (
-    <SubPageLayout title="Preferences">
+    <SettingsLayout isSubPage>
       <div className="mm-settings-body">
         {/* Genres */}
         <div className="mm-settings-field">
@@ -1044,7 +1038,7 @@ export function PreferenceSettingsPage() {
         </button>
         {saveMessage && <SaveStatusMessage message={saveMessage} />}
       </div>
-    </SubPageLayout>
+    </SettingsLayout>
   );
 }
 
