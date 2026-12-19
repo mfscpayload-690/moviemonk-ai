@@ -6,6 +6,7 @@ export interface SearchCapsuleProps {
   query?: string;
   analysisMode?: QueryComplexity | 'quick' | 'complex';
   onClick: () => void;
+  isOpen?: boolean;
   className?: string;
 }
 
@@ -13,6 +14,7 @@ export const SearchCapsule: React.FC<SearchCapsuleProps> = ({
   query,
   analysisMode = 'quick',
   onClick,
+  isOpen = false,
   className = ''
 }) => {
   const isDeep = String(analysisMode).toLowerCase() === 'complex';
@@ -21,7 +23,9 @@ export const SearchCapsule: React.FC<SearchCapsuleProps> = ({
     <button
       type="button"
       onClick={onClick}
-      className={`group w-full max-w-xl mx-auto flex items-center justify-between gap-2 h-9 sm:h-10 px-3 sm:px-3.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] active:bg-white/[0.1] border border-white/10 hover:border-white/20 hover:shadow-[0_0_20px_rgba(168,85,247,0.15)] transition-all duration-200 cursor-pointer text-left select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 ${className}`}
+      className={`group w-full max-w-xl mx-auto flex items-center justify-between gap-2 h-9 sm:h-10 px-3 sm:px-3.5 rounded-full app-search-island cursor-pointer text-left select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 ${className}`}
+      aria-haspopup="dialog"
+      aria-expanded={isOpen}
       aria-label="Search movies, TV shows, and AI vibes. Press Command K"
     >
       {/* Left: Search Icon + Text placeholder or active query */}
