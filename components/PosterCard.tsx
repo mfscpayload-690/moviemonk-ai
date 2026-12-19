@@ -34,7 +34,8 @@ const PosterCard: FC<PosterCardProps> = ({
   onQuickSaveToWatchlist
 }) => {
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const { ref: revealRef, isRevealed } = useScrollReveal<HTMLDivElement>();
+  const isFirstRadarCard = sectionKey === 'release-radar' && position >= 0 && position < 3;
+  const { ref: revealRef, isRevealed } = useScrollReveal<HTMLDivElement>({ initialVisible: isFirstRadarCard });
   const { triggerFeedback, isFeedbackActive } = useActionFeedback();
   const id = typeof item.id === 'number' ? Number(item.id) : NaN;
   const mediaType = item.media_type === 'tv' ? 'tv' : item.media_type === 'movie' ? 'movie' : undefined;
@@ -91,7 +92,7 @@ const PosterCard: FC<PosterCardProps> = ({
             src={item.poster_url}
             alt={`${item.title} poster`}
             className="discovery-poster-image"
-            loading="lazy"
+            loading={isFirstRadarCard ? 'eager' : 'lazy'}
             decoding="async"
             sizes="(max-width: 640px) 42vw, (max-width: 1024px) 28vw, 190px"
           />
