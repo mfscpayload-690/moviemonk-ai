@@ -371,7 +371,8 @@ Rejected premiere wordmark variant:
 }
 
 @media (prefers-reduced-transparency: reduce) {
-    .liquid-glass-tint {
+    .liquid-glass-tint,
+    .is-scrolled > .liquid-glass-tint {
         background: #1a1921;
     }
     .liquid-glass-optics {
