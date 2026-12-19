@@ -74,9 +74,13 @@ export const AppHeader: React.FC<AppHeaderProps> = (props) => {
   // Monitor scroll on .main-content (MovieMonk's actual scroll container) and window
   useEffect(() => {
     const mainEl = document.querySelector('.main-content');
+    let previous: boolean | undefined;
     const handleScroll = () => {
       const scrollTop = Math.max(mainEl?.scrollTop ?? 0, window.scrollY);
-      setIsScrolled(scrollTop > 24);
+      const scrolled = scrollTop > 24;
+      if (previous === scrolled) return;
+      previous = scrolled;
+      setIsScrolled(scrolled);
     };
 
     if (mainEl) {

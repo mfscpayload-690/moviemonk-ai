@@ -7144,8 +7144,33 @@ a:focus-visible {
         will-change: auto;
     }
 
+    .discovery-hero-wrapper,
     .discovery-poster-card {
         transform: none;
+    }
+
+    .discovery-hero-wrapper.is-preview-active {
+        animation: none;
+    }
+
+    .discovery-hero-copy.is-preview-playing :is(.discovery-hero-meta, .discovery-hero-overview, .discovery-hero-actions) {
+        filter: none;
+    }
+
+    .discovery-poster-frame {
+        box-shadow: none;
+    }
+
+    .poster-placeholder::before {
+        content: "";
+        aspect-ratio: 2 / 3;
+        border-radius: 11px;
+        background: #151515;
+    }
+
+    .poster-placeholder::after {
+        content: "";
+        height: 1.1rem;
     }
 
     .app-search-island {
@@ -7171,9 +7196,7 @@ a:focus-visible {
         filter: none;
     }
 
-    .discovery-poster-frame {
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
-    }
+
 }
 
 /* Cinematic Spoiler Plot Reveal Transition */
