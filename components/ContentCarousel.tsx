@@ -52,7 +52,8 @@ const ContentCarousel: FC<ContentCarouselProps> = ({
 }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
-  const { ref: revealRef, isRevealed } = useScrollReveal<HTMLElement>();
+  const isReleaseRadar = sectionKey === 'release-radar';
+  const { ref: revealRef, isRevealed } = useScrollReveal<HTMLElement>({ initialVisible: isReleaseRadar });
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
