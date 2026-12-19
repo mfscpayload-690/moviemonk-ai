@@ -735,7 +735,7 @@ export function WatchlistsDashboard() {
                         poster_url: item.poster_url,
                         year: item.year,
                       })}
-                      className="absolute top-2 right-2 z-30 p-2 rounded-full bg-black/60 backdrop-blur-md text-emerald-400 opacity-0 group-hover:opacity-100 transition-all hover:bg-red-500/80 hover:text-white"
+                      className="absolute top-2 right-2 z-30 p-2 rounded-full bg-black/60 backdrop-blur-md text-emerald-400 opacity-0 group-hover:opacity-100 transition-[background-color,border-color,color,opacity,transform,scale] hover:bg-red-500/80 hover:text-white"
                       title="Remove from watched"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -877,7 +877,7 @@ export function WatchlistsDashboard() {
                             setActionToast({ message: '1 item deleted', kind: 'watchlist' });
                           }, 300);
                         }}
-                        className="absolute top-2 right-2 z-30 p-2 rounded-full bg-black/60 backdrop-blur-md text-red-400 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-all hover:bg-red-500 hover:text-white"
+                        className="absolute top-2 right-2 z-30 p-2 rounded-full bg-black/60 backdrop-blur-md text-red-400 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-[background-color,border-color,color,opacity,transform,scale] hover:bg-red-500 hover:text-white"
                         title="Remove from folder"
                       >
                         <TrashIcon className="w-4 h-4" />
@@ -1051,7 +1051,7 @@ export function WatchlistsDashboard() {
                           e.stopPropagation();
                           setMobileActionFolder(folder);
                         }}
-                        className="sm:hidden absolute bottom-2.5 right-2.5 p-2.5 bg-brand-surface/90 border border-white/10 text-white rounded-full z-30 shadow-xl backdrop-blur-xl transition-all active:scale-95 hover:bg-white/10"
+                        className="sm:hidden absolute bottom-2.5 right-2.5 p-2.5 bg-brand-surface/90 border border-white/10 text-white rounded-full z-30 shadow-xl backdrop-blur-xl transition-[background-color,border-color,color,opacity,transform,scale] active:scale-95 hover:bg-white/10"
                       >
                         <MoreVertical className="w-5 h-5" />
                       </button>
