@@ -275,7 +275,7 @@ Rejected premiere wordmark variant:
 }
 
 @media (max-width: 767px) {
-    .app-header .brand-signature {
+    .app-header .brand-signature:not(.brand-signature--mobile) {
         display: none !important;
     }
 }
@@ -311,7 +311,26 @@ Rejected premiere wordmark variant:
     left: 0;
     right: 0;
     z-index: 50;
+}
+
+.app-header--liquid {
+    /* Match the discovery controls' 44px mobile row, including on back-only routes. */
+    min-height: 58px;
+    padding-block: 6px;
     border: 1px solid transparent;
+}
+
+@media (min-width: 640px) {
+    .app-header--liquid {
+        min-height: 66px;
+        padding-block: 10px;
+    }
+}
+
+@media (min-width: 768px) {
+    .app-header--liquid {
+        min-height: 64px;
+    }
 }
 
 .liquid-glass-definitions,
@@ -874,9 +893,9 @@ button:active,
     padding: 0.5rem;
     border-radius: 18px;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(10, 10, 16, 0.94);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(10, 10, 16, 0.78);
+    backdrop-filter: blur(8px) saturate(160%);
+    -webkit-backdrop-filter: blur(8px) saturate(160%);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.44);
 }
 
@@ -903,20 +922,13 @@ button:active,
     justify-content: center;
     gap: 0.2rem;
     color: #fff;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
     font-size: 0.72rem;
     font-weight: 700;
-    transition: all 0.2s ease;
 }
 
 .mm-mobile-action svg {
     width: 1.1rem;
     height: 1.1rem;
-}
-
-.mm-mobile-action.is-primary {
-    background: linear-gradient(135deg, rgba(124, 58, 237, 0.95), rgba(219, 39, 119, 0.88));
 }
 
 .mm-section-toolbar {
@@ -2904,23 +2916,16 @@ a:focus-visible {
                 box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.app-header.is-scrolled:not(.app-header--liquid) {
-    background: rgba(10, 10, 18, 0.85);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-top: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 20px rgba(139, 92, 246, 0.12);
-}
-
 .app-search-island,
-.app-profile-glass {
+.app-profile-glass,
+.mm-mobile-action {
     --glass-tint: rgba(27, 26, 34, 0.72);
+    --glass-surface: linear-gradient(var(--glass-tint), var(--glass-tint));
     position: relative;
     border: 1px solid transparent;
     background:
         linear-gradient(155deg, rgba(255, 255, 255, 0.19), transparent 42%, rgba(227, 217, 255, 0.07)) padding-box,
-        linear-gradient(var(--glass-tint), var(--glass-tint)) padding-box,
+        var(--glass-surface) padding-box,
         linear-gradient(145deg, rgba(255, 255, 255, 0.64), rgba(255, 255, 255, 0.09) 30%,
             rgba(255, 255, 255, 0.07) 64%, rgba(234, 224, 255, 0.38)) border-box;
     box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.23),
@@ -2930,6 +2935,10 @@ a:focus-visible {
 
 .app-search-island {
     transition: border-color 200ms ease, box-shadow 200ms ease, transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.mm-mobile-action.is-primary {
+    --glass-surface: linear-gradient(135deg, rgba(95, 42, 170, 0.88), rgba(160, 30, 100, 0.84));
 }
 
 .app-profile-glass {
@@ -2942,14 +2951,26 @@ a:focus-visible {
 
 @media (prefers-reduced-transparency: reduce) {
     .app-search-island,
-    .app-profile-glass {
+    .app-profile-glass,
+    .mm-mobile-action {
         --glass-tint: #202026;
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
     }
+
+    .mm-mobile-action-bar {
+        background: #14141a;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .mm-mobile-action.is-primary {
+        --glass-surface: linear-gradient(135deg, #5f2aaa, #a01e64);
+    }
 }
 
-.app-search-island:is(:focus-visible, [aria-expanded="true"]) {
+.app-search-island:is(:focus-visible, [aria-expanded="true"]),
+.mm-mobile-action:focus-visible {
     border-color: rgba(218, 195, 255, 0.58);
     box-shadow: inset 0 1px 0 rgba(244, 236, 255, 0.24), 0 0 0 2px rgba(193, 155, 255, 0.35);
 }
@@ -7109,12 +7130,6 @@ a:focus-visible {
         backdrop-filter: blur(8px);
         -webkit-backdrop-filter: blur(8px);
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
-    }
-
-    .app-header:not(.app-header--liquid) {
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
     }
 
     .discovery-hero-wrapper.is-preview-active {
