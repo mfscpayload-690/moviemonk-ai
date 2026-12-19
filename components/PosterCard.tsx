@@ -10,6 +10,7 @@ interface PosterCardProps {
   item: DiscoveryItem;
   sectionKey?: string;
   position?: number;
+  eager?: boolean;
   onView?: (item: DiscoveryItem, sectionKey: string, position: number) => void;
   onOpen?: (item: DiscoveryItem, sectionKey: string, position: number) => void;
   onOpenTitle: (item: { id: number; mediaType: 'movie' | 'tv' }) => void;
@@ -26,6 +27,7 @@ const PosterCard: FC<PosterCardProps> = ({
   item,
   sectionKey = 'unknown',
   position = -1,
+  eager = false,
   onView,
   onOpen,
   onOpenTitle,
@@ -34,8 +36,7 @@ const PosterCard: FC<PosterCardProps> = ({
   onQuickSaveToWatchlist
 }) => {
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const isFirstRadarCard = sectionKey === 'release-radar' && position >= 0 && position < 3;
-  const { ref: revealRef, isRevealed } = useScrollReveal<HTMLDivElement>({ initialVisible: isFirstRadarCard });
+  const { ref: revealRef, isRevealed } = useScrollReveal<HTMLDivElement>({ initialVisible: eager });
   const { triggerFeedback, isFeedbackActive } = useActionFeedback();
   const id = typeof item.id === 'number' ? Number(item.id) : NaN;
   const mediaType = item.media_type === 'tv' ? 'tv' : item.media_type === 'movie' ? 'movie' : undefined;
@@ -92,7 +93,7 @@ const PosterCard: FC<PosterCardProps> = ({
             src={item.poster_url}
             alt={`${item.title} poster`}
             className="discovery-poster-image"
-            loading={isFirstRadarCard ? 'eager' : 'lazy'}
+            loading={eager ? 'eager' : 'lazy'}
             decoding="async"
             sizes="(max-width: 640px) 42vw, (max-width: 1024px) 28vw, 190px"
           />
