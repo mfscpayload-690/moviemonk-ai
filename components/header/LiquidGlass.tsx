@@ -1,3 +1,4 @@
+import { useLowPowerMode } from '../../hooks/useLowPowerMode';
 import { useEffect, useId, useRef, useState } from 'react';
 
 const SCALE = 10;
@@ -47,26 +48,26 @@ function displacementMap(width: number, height: number, radius: number) {
 }
 
 export default function LiquidGlass() {
+  const lowPower = useLowPowerMode();
   const id = `mm-glass-${useId()}`;
   const surface = useRef<HTMLSpanElement>(null);
-  const [map, setMap] = useState<{ url: string; width: number; height: number } | null>(null);
+  const [generatedMap, setMap] = useState<{ url: string; width: number; height: number } | null>(null);
+
+  const map = lowPower ? null : generatedMap;
 
   useEffect(() => {
+    if (lowPower) {
+      setMap(null);
+      return;
+    }
     const layer = surface.current;
     if (!layer || !/\b(?:Headless)?Chrom(?:e|ium)\//.test(navigator.userAgent) ||
         !CSS.supports('backdrop-filter', 'url("#glass-probe")')) return;
 
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const transparency = matchMedia('(prefers-reduced-transparency: reduce)');
     let timer: number | undefined;
     let previousSize = '';
 
     const update = () => {
-      if (motion.matches || transparency.matches) {
-        previousSize = '';
-        setMap(null);
-        return;
-      }
       const { width: measuredWidth, height: measuredHeight } = layer.getBoundingClientRect();
       const width = Math.round(measuredWidth);
       const height = Math.round(measuredHeight);
@@ -85,17 +86,13 @@ export default function LiquidGlass() {
     };
     const observer = new ResizeObserver(schedule);
     observer.observe(layer);
-    motion.addEventListener('change', update);
-    transparency.addEventListener('change', update);
     update();
 
     return () => {
       observer.disconnect();
       window.clearTimeout(timer);
-      motion.removeEventListener('change', update);
-      transparency.removeEventListener('change', update);
     };
-  }, []);
+  }, [lowPower]);
 
   return (
     <>
@@ -112,7 +109,7 @@ export default function LiquidGlass() {
           </defs>
         </svg>
       )}
-      <span ref={surface} aria-hidden="true" className="liquid-glass-optics"
+      <span ref={surface} aria-hidden="true" className={lowPower ? 'liquid-glass-optics is-low-power' : 'liquid-glass-optics'}
         style={map ? { backdropFilter: `url("#${id}") blur(2px) saturate(170%) brightness(1.06)` } : undefined} />
       <span aria-hidden="true" className="liquid-glass-tint" />
       <span aria-hidden="true" className="liquid-glass-rim" />
