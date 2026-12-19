@@ -25,6 +25,16 @@ const formatRating = (rating: number | null) => (
   typeof rating === 'number' && Number.isFinite(rating) ? rating.toFixed(1) : 'N/A'
 );
 
+export function posterTarget(item: DiscoveryItem) {
+  const id = typeof item.id === 'number' ? Number(item.id) : NaN;
+  const mediaType = item.media_type === 'tv' ? 'tv' : item.media_type === 'movie' ? 'movie' : undefined;
+  const href = mediaType && Number.isSafeInteger(id) && id > 0
+    ? (mediaType === 'tv' ? '/tv/' : '/movie/') + encodeURIComponent(id)
+    : undefined;
+
+  return { id, mediaType, href } as const;
+}
+
 const PosterCard: FC<PosterCardProps> = ({
   item,
   sectionKey = 'unknown',
@@ -41,11 +51,7 @@ const PosterCard: FC<PosterCardProps> = ({
   const cardRef = useRef<HTMLDivElement | null>(null);
   const { ref: revealRef, isRevealed } = useScrollReveal<HTMLDivElement>({ initialVisible: eager || lowPower });
   const { triggerFeedback, isFeedbackActive } = useActionFeedback();
-  const id = typeof item.id === 'number' ? Number(item.id) : NaN;
-  const mediaType = item.media_type === 'tv' ? 'tv' : item.media_type === 'movie' ? 'movie' : undefined;
-  const href = mediaType && Number.isSafeInteger(id) && id > 0
-    ? (mediaType === 'tv' ? '/tv/' : '/movie/') + encodeURIComponent(id)
-    : undefined;
+  const { id, mediaType, href } = posterTarget(item);
 
   const setCardRefs = useCallback((node: HTMLDivElement | null) => {
     cardRef.current = node;
