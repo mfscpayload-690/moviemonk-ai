@@ -275,7 +275,7 @@ Rejected premiere wordmark variant:
 }
 
 @media (max-width: 767px) {
-    .app-header .brand-signature {
+    .app-header .brand-signature:not(.brand-signature--mobile) {
         display: none !important;
     }
 }
@@ -305,31 +305,85 @@ Rejected premiere wordmark variant:
     overflow: hidden;
 }
 
-.has-overlay-header .app-header {
+.has-overlay-header .app-header--liquid {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
     z-index: 50;
-    background: rgba(10, 10, 18, 0.65);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-    transition: background 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                border 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.has-overlay-header .app-header.is-scrolled {
-    background: rgba(10, 10, 18, 0.88);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-top: 1px solid rgba(255, 255, 255, 0.25);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7), 0 0 20px rgba(139, 92, 246, 0.12);
+.app-header--liquid {
+    /* Match the discovery controls' 44px mobile row, including on back-only routes. */
+    min-height: 58px;
+    padding-block: 6px;
+    border: 1px solid transparent;
+}
+
+@media (min-width: 640px) {
+    .app-header--liquid {
+        min-height: 66px;
+        padding-block: 10px;
+    }
+}
+
+@media (min-width: 768px) {
+    .app-header--liquid {
+        min-height: 64px;
+    }
+}
+
+.liquid-glass-definitions,
+.liquid-glass-optics,
+.liquid-glass-tint,
+.liquid-glass-rim {
+    position: absolute;
+    pointer-events: none;
+}
+
+.liquid-glass-optics,
+.liquid-glass-tint,
+.liquid-glass-rim {
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+}
+
+.liquid-glass-optics {
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+}
+
+.liquid-glass-tint {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 68%), rgba(10, 10, 18, 0.22);
+    transition: background-color 200ms ease;
+}
+
+.is-scrolled > .liquid-glass-tint {
+    background-color: rgba(10, 10, 18, 0.34);
+}
+
+.liquid-glass-rim {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5),
+                inset 1px 0 1px rgba(255, 255, 255, 0.24),
+                inset -1px -1px 0 rgba(224, 219, 255, 0.15),
+                0 8px 26px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .liquid-glass-tint,
+    .is-scrolled > .liquid-glass-tint {
+        background: #1a1921;
+    }
+    .liquid-glass-optics {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .liquid-glass-tint {
+        transition: none;
+    }
 }
 
 .has-overlay-header .main-content {
@@ -840,9 +894,9 @@ button:active,
     padding: 0.5rem;
     border-radius: 18px;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(10, 10, 16, 0.94);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(10, 10, 16, 0.78);
+    backdrop-filter: blur(8px) saturate(160%);
+    -webkit-backdrop-filter: blur(8px) saturate(160%);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.44);
 }
 
@@ -869,20 +923,13 @@ button:active,
     justify-content: center;
     gap: 0.2rem;
     color: #fff;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
     font-size: 0.72rem;
     font-weight: 700;
-    transition: all 0.2s ease;
 }
 
 .mm-mobile-action svg {
     width: 1.1rem;
     height: 1.1rem;
-}
-
-.mm-mobile-action.is-primary {
-    background: linear-gradient(135deg, rgba(124, 58, 237, 0.95), rgba(219, 39, 119, 0.88));
 }
 
 .mm-section-toolbar {
@@ -2870,13 +2917,88 @@ a:focus-visible {
                 box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.app-header.is-scrolled {
-    background: rgba(10, 10, 18, 0.85);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-top: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 20px rgba(139, 92, 246, 0.12);
+.app-search-island,
+.app-profile-glass,
+.mm-mobile-action {
+    --glass-tint: rgba(27, 26, 34, 0.72);
+    --glass-surface: linear-gradient(var(--glass-tint), var(--glass-tint));
+    position: relative;
+    border: 1px solid transparent;
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.19), transparent 42%, rgba(227, 217, 255, 0.07)) padding-box,
+        var(--glass-surface) padding-box,
+        linear-gradient(145deg, rgba(255, 255, 255, 0.64), rgba(255, 255, 255, 0.09) 30%,
+            rgba(255, 255, 255, 0.07) 64%, rgba(234, 224, 255, 0.38)) border-box;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.23),
+                inset 0 -1px 2px rgba(231, 222, 255, 0.12),
+                0 4px 14px rgba(0, 0, 0, 0.30);
+}
+
+.app-search-island {
+    transition: border-color 200ms ease, box-shadow 200ms ease, transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.mm-mobile-action.is-primary {
+    --glass-surface: linear-gradient(135deg, rgba(95, 42, 170, 0.88), rgba(160, 30, 100, 0.84));
+}
+
+.app-profile-glass {
+    position: absolute;
+    --glass-tint: rgba(16, 16, 22, 0.93);
+    backdrop-filter: blur(24px) saturate(155%);
+    -webkit-backdrop-filter: blur(24px) saturate(155%);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.23), 0 16px 38px rgba(0, 0, 0, 0.48);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .app-search-island,
+    .app-profile-glass,
+    .mm-mobile-action {
+        --glass-tint: #202026;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .mm-mobile-action-bar {
+        background: #14141a;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .mm-mobile-action.is-primary {
+        --glass-surface: linear-gradient(135deg, #5f2aaa, #a01e64);
+    }
+}
+
+.app-search-island:is(:focus-visible, [aria-expanded="true"]),
+.mm-mobile-action:focus-visible {
+    border-color: rgba(218, 195, 255, 0.58);
+    box-shadow: inset 0 1px 0 rgba(244, 236, 255, 0.24), 0 0 0 2px rgba(193, 155, 255, 0.35);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .app-search-island:hover {
+        border-color: rgba(218, 195, 255, 0.48);
+        transform: scale(1.02);
+    }
+}
+
+.app-search-island:active {
+    transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-profile-glass {
+        animation: none;
+    }
+
+    .app-search-island {
+        transition: none;
+    }
+
+    .app-search-island:is(:hover, :active) {
+        transform: none;
+    }
 }
 
 /* Header Logo Animations */
@@ -7011,13 +7133,6 @@ a:focus-visible {
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
     }
 
-    .app-header,
-    .has-overlay-header .app-header {
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
-    }
-
     .discovery-hero-wrapper.is-preview-active {
         animation: none;
     }
@@ -7231,20 +7346,6 @@ a:focus-visible {
     min-height: 2.75rem;
     padding: 0.55rem 0.9rem;
     font-size: 0.82rem;
-  }
-
-  /* ------------------------------------------------------------------
-     4. App header backdrop-filter — halve blur radius to cut GPU cost
-        ~60% on scroll. Visual opacity is preserved via background.
-  ------------------------------------------------------------------ */
-  .has-overlay-header .app-header {
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-
-  .has-overlay-header .app-header.is-scrolled {
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
   }
 
   /* ------------------------------------------------------------------

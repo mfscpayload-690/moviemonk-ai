@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { SearchCapsule } from '../../components/header/SearchCapsule';
 import { WatchlistHeaderButton } from '../../components/header/WatchlistHeaderButton';
 import { UserProfileMenu } from '../../components/header/UserProfileMenu';
-import { SecondaryHeader } from '../../components/header/SecondaryHeader';
+import { AppHeader } from '../../components/header/AppHeader';
 import { QueryComplexity } from '../../types';
 
 jest.mock('../../contexts/AuthContext', () => ({
@@ -146,25 +146,27 @@ describe('Header Revamp Components', () => {
     });
   });
 
-  describe('SecondaryHeader', () => {
+  describe('AppHeader back mode', () => {
     it('renders logo link and default "Back to app" navigation button', () => {
-      const html = renderToStaticMarkup(<SecondaryHeader />);
+      const html = renderToStaticMarkup(<AppHeader mode="back" />);
 
       expect(html).toContain('MovieMonk');
       expect(html).toContain('Back to app');
       expect(html).toContain('href="/"');
+      expect(html).toContain('liquid-glass-optics');
+      expect(html).not.toContain('aria-haspopup');
     });
 
-    it('renders custom title and back navigation label', () => {
+    it('renders the parent settings link', () => {
       const html = renderToStaticMarkup(
-        <SecondaryHeader
-          title="Preferences"
+        <AppHeader
+          mode="back"
           backLabel="Settings"
           backTo="/settings"
         />
       );
 
-      expect(html).toContain('Preferences');
+      expect(html).toContain('href="/settings"');
       expect(html).toContain('Settings');
     });
   });

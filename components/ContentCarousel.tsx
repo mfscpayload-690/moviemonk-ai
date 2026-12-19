@@ -5,7 +5,8 @@ import { DiscoveryItem } from '../types';
 import PosterCard from './PosterCard';
 import SkeletonCard from './SkeletonCard';
 import { ChevronLeftIcon, ChevronRightIcon } from './icons';
-import { buildRevealStyle, getRevealClassName, useScrollReveal } from '../hooks/useScrollReveal';
+
+const INITIAL_POSTER_COUNT = 3;
 
 interface ContentCarouselProps {
   sectionKey: string;
@@ -52,14 +53,8 @@ const ContentCarousel: FC<ContentCarouselProps> = ({
 }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
-  const { ref: revealRef, isRevealed } = useScrollReveal<HTMLElement>();
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
-
-  const setSectionRefs = useCallback((node: HTMLElement | null) => {
-    sectionRef.current = node;
-    revealRef(node);
-  }, [revealRef]);
 
   const updateScrollBounds = useCallback(() => {
     const scroller = scrollerRef.current;
@@ -159,10 +154,8 @@ const ContentCarousel: FC<ContentCarouselProps> = ({
 
   return (
     <section
-      ref={setSectionRefs}
-      className={getRevealClassName(isRevealed, 'fade', `discovery-section ${isDropTarget ? 'mm-drop-target' : ''}`)}
-      data-reveal-variant="fade"
-      style={buildRevealStyle(0, 420)}
+      ref={sectionRef}
+      className={`discovery-section ${isDropTarget ? 'mm-drop-target' : ''}`}
       aria-label={title}
       draggable={draggable}
       onDragStart={() => onDragStart?.(sectionKey)}
@@ -177,11 +170,7 @@ const ContentCarousel: FC<ContentCarouselProps> = ({
         onDrop?.(sectionKey);
       }}
     >
-      <div
-        className={getRevealClassName(isRevealed, 'rise-up', 'discovery-section-heading')}
-        data-reveal-variant="rise-up"
-        style={buildRevealStyle(60, 420)}
-      >
+      <div className="discovery-section-heading">
         <div>
           <h2 className="discovery-section-title">{title}</h2>
         </div>
@@ -224,6 +213,7 @@ const ContentCarousel: FC<ContentCarouselProps> = ({
                   item={item}
                   sectionKey={sectionKey}
                   position={index}
+                  eager={index < INITIAL_POSTER_COUNT}
                   onView={onCardView}
                   onOpen={onCardOpen}
                   onOpenTitle={onOpenTitle}

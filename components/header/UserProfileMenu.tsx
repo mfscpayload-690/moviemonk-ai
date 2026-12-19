@@ -122,11 +122,11 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
   }
 
   return (
-    <div className="relative" ref={containerRef}>
+    <div ref={containerRef}>
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="group flex items-center gap-1.5 p-0.5 sm:p-1 sm:pr-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 hover:border-white/20 transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 touch-target flex-shrink-0"
+        className="group flex items-center gap-1.5 p-0.5 sm:p-1 sm:pr-2.5 rounded-full app-search-island focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 touch-target flex-shrink-0"
         aria-expanded={isOpen}
         aria-haspopup="true"
         aria-label="User account and profile menu"
@@ -173,12 +173,12 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
       {isOpen && (
         <div
           aria-label="User settings and account menu"
-          className="absolute right-0 top-full mt-2 w-72 bg-neutral-950/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.6)] py-2 z-[9999] animate-scale-up origin-top-right overflow-hidden"
+          className="absolute right-2.5 sm:right-4 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] app-profile-glass rounded-2xl py-2 z-[9999] animate-scale-up origin-top-right overflow-hidden"
         >
           {/* User Details Header */}
           <div className="px-4 py-3 border-b border-white/10">
             <p className="text-sm font-semibold text-white truncate">{displayName}</p>
-            <p className="text-xs text-white/50 truncate mt-0.5">{user.email || 'Cloud Member'}</p>
+            <p className="text-xs text-white/75 truncate mt-0.5">{user.email || 'Cloud Member'}</p>
             
             {/* Luminous Status Badge */}
             <div className="mt-2.5 flex items-center">
@@ -222,7 +222,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
               <FolderHeart className="w-4 h-4 text-purple-400 flex-shrink-0" />
               <div className="flex-1 min-w-0">
                 <span className="font-medium block">Watchlists</span>
-                <span className="text-[10px] text-white/40 block">Saved films & collections</span>
+                <span className="text-[10px] text-white/70 block">Saved films & collections</span>
               </div>
             </button>
 
@@ -237,7 +237,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
               <Settings className="w-4 h-4 text-white/60 flex-shrink-0" />
               <div className="flex-1 min-w-0">
                 <span className="font-medium block">Settings & Preferences</span>
-                <span className="text-[10px] text-white/40 block">Streaming services & AI modes</span>
+                <span className="text-[10px] text-white/70 block">Streaming services & AI modes</span>
               </div>
             </button>
 
@@ -253,7 +253,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
                 <Share2 className="w-4 h-4 text-white/60 flex-shrink-0" />
                 <div className="flex-1 min-w-0">
                   <span className="font-medium block">Share Page</span>
-                  <span className="text-[10px] text-white/40 block">Copy link to clipboard</span>
+                  <span className="text-[10px] text-white/70 block">Copy link to clipboard</span>
                 </div>
               </button>
             )}

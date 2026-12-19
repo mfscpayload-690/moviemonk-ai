@@ -26,14 +26,23 @@ import { getAuthAvatarUrl, getAuthDisplayName } from '../lib/authIdentity';
 import { emitClientEvent } from '../services/clientObservability';
 import { apiPost } from '../lib/apiClient';
 import { safeImgUrl, sanitizeImgUrl } from '../lib/seo';
-import { SecondaryHeader } from '../components/header/SecondaryHeader';
+import { AppHeader } from '../components/header/AppHeader';
 
 const SAFE_AVATAR_PATTERN = /^(?:https?:\/\/(?:(?:[a-zA-Z0-9-]+\.)*(?:githubusercontent\.com|googleusercontent\.com|supabase\.co|tmdb\.org|unsplash\.com|tvmaze\.com|vercel\.app)|localhost|127\.0\.0\.1)(?::\d+)?\/[a-zA-Z0-9_.\/&=%?#+-]*|\/[a-zA-Z0-9_.\/&=%?#+-]*)$/i;
 
 function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  const showMobileWordmark = /^\/watchlists(?:\/watched)?\/?$/i.test(pathname);
+  const isWatchedRoute = /^\/watchlists\/watched\/?$/i.test(pathname);
+
   return (
     <div className="app-container watchlists-dashboard-layout" style={{ background: '#121212' }}>
-      <SecondaryHeader backLabel="Back to app" backTo="/" />
+      <AppHeader
+        mode="back"
+        backTo={isWatchedRoute ? '/watchlists' : '/'}
+        backLabel={isWatchedRoute ? 'Back to Watchlists' : 'Back to app'}
+        showMobileWordmark={showMobileWordmark}
+      />
       <main
         className="w-full max-w-[92rem] mx-auto p-4 sm:p-6 lg:p-8 xl:px-10"
       >
@@ -663,14 +672,6 @@ export function WatchlistsDashboard() {
       {/* 3. Watched List View */}
       {showWatchedView && !activeFolderId ? (
         <div className="animate-fade-in">
-          <button
-            onClick={() => navigate('/watchlists')}
-            className="text-brand-text-light hover:text-white mb-6 flex items-center gap-2 group transition-colors"
-          >
-            <ChevronRightIcon className="w-5 h-5 rotate-180 group-hover:-translate-x-1 transition-transform" />
-            Back to Dashboard
-          </button>
-
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
               <div className="w-4 h-4 rounded-full bg-emerald-400 shadow-[0_0_16px_rgba(52,211,153,0.5)]" />
