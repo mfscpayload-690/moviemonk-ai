@@ -33,10 +33,16 @@ const SAFE_AVATAR_PATTERN = /^(?:https?:\/\/(?:(?:[a-zA-Z0-9-]+\.)*(?:githubuser
 function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
   const showMobileWordmark = /^\/watchlists(?:\/watched)?\/?$/i.test(pathname);
+  const isWatchedRoute = /^\/watchlists\/watched\/?$/i.test(pathname);
 
   return (
     <div className="app-container watchlists-dashboard-layout" style={{ background: '#121212' }}>
-      <AppHeader mode="back" showMobileWordmark={showMobileWordmark} />
+      <AppHeader
+        mode="back"
+        backTo={isWatchedRoute ? '/watchlists' : '/'}
+        backLabel={isWatchedRoute ? 'Back to Watchlists' : 'Back to app'}
+        showMobileWordmark={showMobileWordmark}
+      />
       <main
         className="w-full max-w-[92rem] mx-auto p-4 sm:p-6 lg:p-8 xl:px-10"
       >
