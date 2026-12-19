@@ -79,6 +79,32 @@ function buildYoutubeEmbedPreview(videos: any[]): string | null {
 }
 
 const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false, onOpenTitle, isWatched, onToggleWatched, onQuickSaveToWatchlist }) => {
+  const heroRef = useRef<HTMLElement>(null);
+  const [heroVisible, setHeroVisible] = useState(false);
+  const hasSlides = !isLoading && items.length > 0;
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero || !hasSlides) {
+      setHeroVisible(false);
+      return;
+    }
+
+    let inView = typeof IntersectionObserver === 'undefined';
+    const update = () => setHeroVisible(inView && !document.hidden);
+    const observer = inView ? null : new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      update();
+    });
+    observer?.observe(hero);
+    document.addEventListener('visibilitychange', update);
+    update();
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, [hasSlides]);
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAutoPaused, setIsAutoPaused] = useState(false);
   const [isTrailerPreviewEnabled, setIsTrailerPreviewEnabled] = useState(true);
@@ -153,8 +179,9 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
   const { triggerFeedback, isFeedbackActive } = useActionFeedback();
   const activePreviewUrl = activeItemKey ? previewUrlByItem[activeItemKey] : null;
   const hasActivePreviewEnded = activeItemKey ? Boolean(previewEndedByItem[activeItemKey]) : false;
+  const previewEnabled = hasSlides && heroVisible && isTrailerPreviewEnabled;
   const shouldAttemptActivePreview = Boolean(
-    isTrailerPreviewEnabled
+    previewEnabled
     && isPreviewReady
     && activePreviewUrl
     && !hasActivePreviewEnded
@@ -168,13 +195,13 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
   const activePreviewIframeId = activeItem ? `hero-preview-${activeItem.media_type}-${activeItem.id}` : null;
 
   useEffect(() => {
-    if (items.length <= 1 || isAutoPaused || shouldHoldAutoplayForPreview) return;
+    if (!heroVisible || items.length <= 1 || isAutoPaused || shouldHoldAutoplayForPreview) return;
     const timer = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % items.length);
     }, autoplayMs);
 
     return () => window.clearInterval(timer);
-  }, [isAutoPaused, items, shouldHoldAutoplayForPreview]);
+  }, [heroVisible, isAutoPaused, items, shouldHoldAutoplayForPreview]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -201,7 +228,7 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
   }, []);
 
   useEffect(() => {
-    if (!isTrailerPreviewEnabled || typeof window === 'undefined') {
+    if (!previewEnabled || typeof window === 'undefined') {
       setIsYoutubeApiReady(false);
       return;
     }
@@ -232,10 +259,10 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
         window.onYouTubeIframeAPIReady = previousReadyCallback;
       }
     };
-  }, [isTrailerPreviewEnabled]);
+  }, [previewEnabled]);
 
   useEffect(() => {
-    if (!isTrailerPreviewEnabled || items.length === 0) {
+    if (!previewEnabled || items.length === 0) {
       setIsPreviewReady(false);
       return;
     }
@@ -251,10 +278,10 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
     }, HERO_PREVIEW_DELAY_MS);
 
     return () => window.clearTimeout(timer);
-  }, [activeIndex, items, isTrailerPreviewEnabled, activeItemKey]);
+  }, [activeIndex, items, previewEnabled, activeItemKey]);
 
   useEffect(() => {
-    if (!isTrailerPreviewEnabled || !isPreviewReady) return;
+    if (!previewEnabled || !isPreviewReady) return;
 
     if (!activeItem || !activeItemKey) return;
     if (Object.prototype.hasOwnProperty.call(previewUrlByItem, activeItemKey)) {
@@ -270,23 +297,25 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
     const loadPreview = async () => {
       try {
         const payload = await apiGet<any>('/api/tmdb', Object.fromEntries(params.entries()), controller.signal);
+        if (controller.signal.aborted) return;
         const nextUrl = buildYoutubeEmbedPreview(payload?.results || []);
         setPreviewUrlByItem((previous) => ({ ...previous, [activeItemKey]: nextUrl }));
       } catch (error: any) {
-        if (error?.name === 'AbortError' || error?.message?.includes('Abort')) return;
+        if (controller.signal.aborted || error?.name === 'AbortError') return;
         setPreviewUrlByItem((previous) => ({ ...previous, [activeItemKey]: null }));
       }
     };
 
     void loadPreview();
     return () => controller.abort();
-  }, [activeIndex, isPreviewReady, isTrailerPreviewEnabled, items, previewUrlByItem, activeItem, activeItemKey]);
+  }, [activeIndex, isPreviewReady, previewEnabled, items, previewUrlByItem, activeItem, activeItemKey]);
 
   useEffect(() => {
     if (!isYoutubeApiReady || !shouldAttemptActivePreview || !activePreviewIframeId || !activeItemKey || typeof window === 'undefined') {
       return;
     }
 
+    let disposed = false;
     const timer = window.setTimeout(() => {
       if (!window.YT?.Player) return;
 
@@ -294,6 +323,7 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
       previewPlayerRef.current = new window.YT.Player(activePreviewIframeId, {
         events: {
           onReady: (event) => {
+            if (disposed) return;
             event?.target?.mute?.();
             event?.target?.playVideo?.();
             try {
@@ -304,6 +334,7 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
             }
           },
           onStateChange: (event: any) => {
+            if (disposed) return;
             const playingState = window.YT?.PlayerState?.PLAYING ?? 1;
             const endedState = window.YT?.PlayerState?.ENDED ?? 0;
             if (event.data === playingState) {
@@ -331,6 +362,7 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
     }, 0);
 
     return () => {
+      disposed = true;
       window.clearTimeout(timer);
       previewPlayerRef.current?.destroy?.();
       previewPlayerRef.current = null;
@@ -357,6 +389,7 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
 
   return (
     <section
+      ref={heroRef}
       className={`discovery-hero-wrapper ${isActivePreviewPlaying ? 'is-preview-active' : ''}`}
       tabIndex={0}
       aria-roledescription="carousel"
@@ -379,14 +412,7 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
           const isAdjacent = Math.abs(index - activeIndex) <= 1;
           const itemKey = toHeroItemKey(item);
           const previewUrl = previewUrlByItem[itemKey];
-          const hasPreviewEnded = Boolean(previewEndedByItem[itemKey]);
-          const shouldShowPreview = Boolean(
-            isActive
-            && isTrailerPreviewEnabled
-            && isPreviewReady
-            && previewUrl
-            && !hasPreviewEnded
-          );
+          const shouldShowPreview = isActive && shouldAttemptActivePreview;
           const isSlidePreviewPlaying = Boolean(shouldShowPreview && previewPlayingByItem[itemKey]);
 
           return (
