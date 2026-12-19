@@ -103,7 +103,11 @@ const DiscoveryPage: React.FC<DiscoveryPageProps> = ({ onOpenTitle, onRunQuery, 
     }
   }, [effectiveGenreRails.length, loadMoreGenres, totalCuratedCount]);
 
-  const heroCandidates = heroItems.length ? heroItems : (sections[0]?.items || []).slice(0, 5);
+  const firstSectionItems = sections[0]?.items;
+  const heroCandidates = useMemo(
+    () => heroItems.length ? heroItems : (firstSectionItems ?? []).slice(0, 5),
+    [heroItems, firstSectionItems]
+  );
   const [radarItems, setRadarItems] = useState<DiscoveryItem[]>([]);
   const [radarLoading, setRadarLoading] = useState(false);
   const [showDeferredSections, setShowDeferredSections] = useState(!HAS_IDLE_CALLBACK_SUPPORT);
@@ -226,9 +230,8 @@ const DiscoveryPage: React.FC<DiscoveryPageProps> = ({ onOpenTitle, onRunQuery, 
     const availableKeys = discoveryRails.map((rail) => rail.key);
     setRailOrder((current) => {
       const next = [...current.filter((key) => availableKeys.includes(key)), ...availableKeys.filter((key) => !current.includes(key))];
-      if (next.join('|') !== current.join('|')) {
-        saveRailOrder(next);
-      }
+      if (next.join('|') === current.join('|')) return current;
+      saveRailOrder(next);
       return next;
     });
   }, [discoveryRails]);
