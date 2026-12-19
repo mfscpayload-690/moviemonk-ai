@@ -1,3 +1,4 @@
+import { useLowPowerMode } from './useLowPowerMode';
 import { useEffect, useState } from 'react';
 
 type ScrimTone = 'soft' | 'balanced' | 'strong';
@@ -68,10 +69,11 @@ async function sampleImageBrightness(url: string): Promise<ScrimTone> {
 }
 
 export function useAdaptiveImageTone(imageUrl?: string | null) {
+  const lowPower = useLowPowerMode();
   const [tone, setTone] = useState<ScrimTone>('balanced');
 
   useEffect(() => {
-    if (!imageUrl) {
+    if (lowPower || !imageUrl) {
       setTone('balanced');
       return;
     }
@@ -97,7 +99,7 @@ export function useAdaptiveImageTone(imageUrl?: string | null) {
     return () => {
       isCancelled = true;
     };
-  }, [imageUrl]);
+  }, [imageUrl, lowPower]);
 
   return tone;
 }

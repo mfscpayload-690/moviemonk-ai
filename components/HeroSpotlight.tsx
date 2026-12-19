@@ -1,3 +1,5 @@
+import { mobileImage } from '../lib/mobileImage';
+import { useLowPowerMode } from '../hooks/useLowPowerMode';
 import React, { memo, useEffect, useRef, useState } from 'react';
 import { DiscoveryItem } from '../types';
 import SkeletonCard from './SkeletonCard';
@@ -145,6 +147,7 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
   }, [isAutoPaused]);
 
   const activeItem = items[activeIndex];
+  const lowPower = useLowPowerMode();
   const heroTone = useAdaptiveImageTone(activeItem?.backdrop_url);
   const activeItemKey = activeItem ? toHeroItemKey(activeItem) : null;
   const { triggerFeedback, isFeedbackActive } = useActionFeedback();
@@ -404,8 +407,8 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
             >
               {(isActive || isAdjacent) && item.backdrop_url && (
                 <img
-                  src={item.backdrop_url}
-                  srcSet={item.backdrop_url ? `${item.backdrop_url} 780w, ${item.backdrop_url.replace('/w780/', '/w1280/')} 1280w` : undefined}
+                  src={lowPower ? mobileImage(item.backdrop_url, 'w500') : item.backdrop_url}
+                  srcSet={!lowPower ? `${item.backdrop_url} 780w, ${item.backdrop_url.replace('/w780/', '/w1280/')} 1280w` : undefined}
                   alt={`${item.title} backdrop`}
                   className={`discovery-hero-backdrop ${isSlidePreviewPlaying ? 'is-preview-playing' : ''}`}
                   loading={index === 0 ? "eager" : "lazy"}

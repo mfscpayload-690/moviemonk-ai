@@ -1,3 +1,4 @@
+import { useLowPowerMode } from '../../hooks/useLowPowerMode';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -106,6 +107,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   onQuickSaveToWatchlist,
   isLoading = false
 }) => {
+  const lowPower = useLowPowerMode();
   const [query, setQuery] = useState(initialQuery);
   const [analysisMode, setAnalysisMode] = useState<QueryComplexity>(QueryComplexity.SIMPLE);
   const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
@@ -274,10 +276,10 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     <div className="fixed inset-0 z-[10000] flex items-start sm:items-center justify-center p-0 sm:p-4">
       {/* Backdrop */}
       <motion.div
-        initial={{ opacity: 0 }}
+        initial={lowPower ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.18 }}
+        transition={{ duration: lowPower ? 0 : 0.18 }}
         className="fixed inset-0 bg-black/80 backdrop-blur-md"
         onClick={onClose}
         aria-hidden="true"
@@ -285,10 +287,10 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
       {/* Modal Dialog Card */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: 16 }}
+        initial={lowPower ? false : { opacity: 0, scale: 0.96, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 16 }}
-        transition={{ type: 'spring', stiffness: 350, damping: 26 }}
+        transition={lowPower ? { duration: 0 } : { type: 'spring', stiffness: 350, damping: 26 }}
         role="dialog"
         aria-modal="true"
         aria-label="Search and command palette"

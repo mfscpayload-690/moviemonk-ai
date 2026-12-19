@@ -1,3 +1,4 @@
+import { mobileImage } from '../lib/mobileImage';
 import type { FC, MouseEvent } from 'react';
 import { memo, useCallback, useEffect, useRef } from 'react';
 import { DiscoveryItem } from '../types';
@@ -11,6 +12,7 @@ interface PosterCardProps {
   sectionKey?: string;
   position?: number;
   eager?: boolean;
+  lowPower?: boolean;
   onView?: (item: DiscoveryItem, sectionKey: string, position: number) => void;
   onOpen?: (item: DiscoveryItem, sectionKey: string, position: number) => void;
   onOpenTitle: (item: { id: number; mediaType: 'movie' | 'tv' }) => void;
@@ -28,6 +30,7 @@ const PosterCard: FC<PosterCardProps> = ({
   sectionKey = 'unknown',
   position = -1,
   eager = false,
+  lowPower = false,
   onView,
   onOpen,
   onOpenTitle,
@@ -36,7 +39,7 @@ const PosterCard: FC<PosterCardProps> = ({
   onQuickSaveToWatchlist
 }) => {
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const { ref: revealRef, isRevealed } = useScrollReveal<HTMLDivElement>({ initialVisible: eager });
+  const { ref: revealRef, isRevealed } = useScrollReveal<HTMLDivElement>({ initialVisible: eager || lowPower });
   const { triggerFeedback, isFeedbackActive } = useActionFeedback();
   const id = typeof item.id === 'number' ? Number(item.id) : NaN;
   const mediaType = item.media_type === 'tv' ? 'tv' : item.media_type === 'movie' ? 'movie' : undefined;
@@ -82,15 +85,15 @@ const PosterCard: FC<PosterCardProps> = ({
 
   return (
     <div
-      ref={setCardRefs}
-      className={getRevealClassName(isRevealed, 'rise-up', 'discovery-poster-card group')}
+      ref={lowPower ? cardRef : setCardRefs}
+      className={lowPower ? 'discovery-poster-card group' : getRevealClassName(isRevealed, 'rise-up', 'discovery-poster-card group')}
       data-reveal-variant="rise-up"
       style={buildRevealStyle(Math.max(0, Math.min(position, 8)) * 60, 420)}
     >
       <div className="discovery-poster-frame relative">
         {item.poster_url ? (
           <img
-            src={item.poster_url}
+            src={lowPower ? mobileImage(item.poster_url, 'w342') : item.poster_url}
             alt={`${item.title} poster`}
             className="discovery-poster-image"
             loading={eager ? 'eager' : 'lazy'}

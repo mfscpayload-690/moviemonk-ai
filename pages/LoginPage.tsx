@@ -1,3 +1,4 @@
+import { useLowPowerMode } from '../hooks/useLowPowerMode';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -28,6 +29,7 @@ const GitHubIcon: React.FC = () => (
 
 
 export default function LoginPage() {
+  const lowPower = useLowPowerMode();
   const navigate = useNavigate();
   const { user, loading, signInWithGitHub, signInWithGoogle, error } = useAuth();
   
@@ -58,6 +60,7 @@ export default function LoginPage() {
       navigate(target, { replace: true });
     }
 
+    if (lowPower) return;
     const handleMouseMove = (e: MouseEvent) => {
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
@@ -65,7 +68,7 @@ export default function LoginPage() {
 
     window.addEventListener('mousemove', handleMouseMove);
     return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, [loading, user, navigate, mouseX, mouseY]);
+  }, [loading, user, navigate, mouseX, mouseY, lowPower]);
 
   const handleGitHub = () => {
     void signInWithGitHub().catch(() => undefined);
@@ -93,11 +96,11 @@ export default function LoginPage() {
   return (
     <div className="login-page-shell">
       {/* Cinematic Aurora & Projector Canvas */}
-      <CinematicBackground interactiveTarget={interactiveTarget} targetType={targetType} />
+      {!lowPower && <CinematicBackground interactiveTarget={interactiveTarget} targetType={targetType} />}
 
       {/* Spotlight layer linked to Framer Motion values */}
       <motion.div
-        className="login-spotlight"
+        className="login-spotlight" hidden={lowPower}
         style={{
           x: useTransform(spotlightX, (v) => v - window.innerWidth),
           y: useTransform(spotlightY, (v) => v - window.innerHeight),
@@ -107,7 +110,7 @@ export default function LoginPage() {
       {/* Main interactive glass card */}
       <motion.div 
         className="login-card"
-        initial={{ opacity: 0, scale: 0.95, y: 30 }}
+        initial={lowPower ? false : { opacity: 0, scale: 0.95, y: 30 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
@@ -132,8 +135,8 @@ export default function LoginPage() {
         {/* Strict Auth buttons only */}
         <div className="login-auth-buttons">
           <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.98 }}
+            whileHover={lowPower ? undefined : { scale: 1.05 }}
+            whileTap={lowPower ? undefined : { scale: 0.98 }}
             type="button"
             className="login-oauth-btn login-oauth-btn--google"
             onClick={handleGoogle}
@@ -146,8 +149,8 @@ export default function LoginPage() {
           </motion.button>
 
           <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.98 }}
+            whileHover={lowPower ? undefined : { scale: 1.05 }}
+            whileTap={lowPower ? undefined : { scale: 0.98 }}
             type="button"
             className="login-oauth-btn login-oauth-btn--github"
             onClick={handleGitHub}
@@ -166,7 +169,7 @@ export default function LoginPage() {
         {/* Error display */}
         {error && (
           <motion.p 
-            initial={{ opacity: 0, y: -10 }}
+            initial={lowPower ? false : { opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             className="login-error-text"
             role="alert"

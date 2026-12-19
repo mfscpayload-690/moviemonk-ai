@@ -1,3 +1,4 @@
+import { useLowPowerMode } from '../hooks/useLowPowerMode';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { track } from '@vercel/analytics/react';
 import { Sparkles } from 'lucide-react';
@@ -106,6 +107,7 @@ const DiscoveryPage: React.FC<DiscoveryPageProps> = ({ onOpenTitle, onRunQuery, 
   const [radarItems, setRadarItems] = useState<DiscoveryItem[]>([]);
   const [radarLoading, setRadarLoading] = useState(false);
   const [showDeferredSections, setShowDeferredSections] = useState(!HAS_IDLE_CALLBACK_SUPPORT);
+  const lowPower = useLowPowerMode();
   const [railOrder, setRailOrder] = useState<string[]>(() => loadRailOrder());
   const prioritySections = useMemo(() => sections.slice(0, PRIORITY_SECTION_COUNT), [sections]);
   const deferredSections = useMemo(() => sections.slice(PRIORITY_SECTION_COUNT), [sections]);
@@ -267,8 +269,10 @@ const DiscoveryPage: React.FC<DiscoveryPageProps> = ({ onOpenTitle, onRunQuery, 
       )}
 
 
-      {orderedRails.map((rail) => (
+      {orderedRails.map((rail, index) => (
         <ContentCarousel
+          lowPower={lowPower}
+          belowFold={index > 0}
           key={rail.key}
           sectionKey={rail.key}
           title={rail.title}
@@ -302,6 +306,8 @@ const DiscoveryPage: React.FC<DiscoveryPageProps> = ({ onOpenTitle, onRunQuery, 
 
       {effectiveGenreRails.map((rail) => (
         <ContentCarousel
+          lowPower={lowPower}
+          belowFold
           key={`genre-picks-${rail.genre.id}`}
           sectionKey={`genre-picks-${rail.genre.id}`}
           title={`${rail.genre.name} Picks`}
