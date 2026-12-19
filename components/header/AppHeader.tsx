@@ -1,3 +1,4 @@
+import LiquidGlass from './LiquidGlass';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { User } from '@supabase/supabase-js';
 import { Logo } from '../icons';
@@ -76,13 +77,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
   // Monitor scroll on .main-content (MovieMonk's actual scroll container) and window
   useEffect(() => {
+    const mainEl = document.querySelector('.main-content');
     const handleScroll = () => {
-      const mainEl = document.querySelector('.main-content');
-      const scrollTop = mainEl ? mainEl.scrollTop : window.scrollY;
+      const scrollTop = Math.max(mainEl?.scrollTop ?? 0, window.scrollY);
       setIsScrolled(scrollTop > 24);
     };
 
-    const mainEl = document.querySelector('.main-content');
     if (mainEl) {
       mainEl.addEventListener('scroll', handleScroll, { passive: true });
     }
@@ -134,12 +134,11 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         style={{
           right: `${scrollbarOffset}px`,
         }}
-        className={`app-header sticky top-0 z-50 transition-all duration-300 ease-out flex md:grid md:grid-cols-[1fr_minmax(0,34rem)_1fr] items-center justify-between gap-2.5 sm:gap-4 mx-2.5 sm:mx-4 md:mx-5 mt-2 sm:mt-2.5 py-1.5 sm:py-2.5 px-2.5 sm:px-4 rounded-2xl backdrop-blur-xl border border-white/10 border-t-white/20 ${
-          isScrolled
-            ? 'is-scrolled bg-neutral-950/90 shadow-[0_12px_40px_rgba(0,0,0,0.7)] border-white/15'
-            : 'bg-neutral-950/65 shadow-[0_8px_32px_rgba(0,0,0,0.45)]'
+        className={`app-header app-header--liquid sticky top-0 z-50 transition-all duration-300 ease-out flex md:grid md:grid-cols-[1fr_minmax(0,34rem)_1fr] items-center justify-between gap-2.5 sm:gap-4 mx-2.5 sm:mx-4 md:mx-5 mt-2 sm:mt-2.5 py-1.5 sm:py-2.5 px-2.5 sm:px-4 rounded-2xl ${
+          isScrolled ? 'is-scrolled' : ''
         }`}
       >
+        <LiquidGlass />
         {/* Left: Brand Logo & Wordmark */}
         <div className="flex items-center justify-start flex-shrink-0">
           <button
@@ -161,6 +160,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <SearchCapsule
             query={initialQuery}
             analysisMode={analysisMode}
+            isOpen={isPaletteOpen}
             onClick={() => setIsPaletteOpen(true)}
           />
         </div>
@@ -168,6 +168,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         {/* Right: Actions Cluster (Right-aligned in Column 3) */}
         <div className="flex items-center justify-end gap-1.5 sm:gap-2 flex-shrink-0">
           <WatchlistHeaderButton
+            className="app-search-island"
             totalCount={totalWatchlistItems}
             onOpenWatchlists={onOpenWatchlists}
           />
