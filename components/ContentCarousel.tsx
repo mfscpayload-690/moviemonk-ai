@@ -9,6 +9,8 @@ import { ChevronLeftIcon, ChevronRightIcon } from './icons';
 const INITIAL_POSTER_COUNT = 3;
 
 interface ContentCarouselProps {
+  lowPower: boolean;
+  belowFold: boolean;
   sectionKey: string;
   title: string;
   items: DiscoveryItem[];
@@ -31,6 +33,8 @@ interface ContentCarouselProps {
 }
 
 const ContentCarousel: FC<ContentCarouselProps> = ({
+  lowPower,
+  belowFold,
   sectionKey,
   title,
   items,
@@ -155,7 +159,7 @@ const ContentCarousel: FC<ContentCarouselProps> = ({
   return (
     <section
       ref={sectionRef}
-      className={`discovery-section ${isDropTarget ? 'mm-drop-target' : ''}`}
+      className={`discovery-section ${lowPower && belowFold ? 'defer-carousel' : ''} ${isDropTarget ? 'mm-drop-target' : ''}`}
       aria-label={title}
       draggable={draggable}
       onDragStart={() => onDragStart?.(sectionKey)}
@@ -213,7 +217,8 @@ const ContentCarousel: FC<ContentCarouselProps> = ({
                   item={item}
                   sectionKey={sectionKey}
                   position={index}
-                  eager={index < INITIAL_POSTER_COUNT}
+                  lowPower={lowPower}
+                  eager={index < INITIAL_POSTER_COUNT && !(lowPower && belowFold)}
                   onView={onCardView}
                   onOpen={onCardOpen}
                   onOpenTitle={onOpenTitle}
