@@ -45,7 +45,7 @@ export function useScrollReveal<T extends Element>({
   }, []);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !node || (once && isRevealed)) return;
 
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const appReducedMotion = document.documentElement.dataset.motion === 'reduced';
@@ -54,12 +54,8 @@ export function useScrollReveal<T extends Element>({
       return;
     }
 
-    if (!node || typeof IntersectionObserver === 'undefined') {
-      if (node) setIsRevealed(true);
-      return;
-    }
-
-    if (once && isRevealed) {
+    if (typeof IntersectionObserver === 'undefined') {
+      setIsRevealed(true);
       return;
     }
 
