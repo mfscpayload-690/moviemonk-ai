@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, ChevronDown } from 'lucide-react';
+import { useSearchDialog } from '../hooks/useSearchDialog';
 import type { SearchFilters, DiscoveryGenre } from '../types';
 import '../styles/filter-panel.css';
 
@@ -40,6 +41,7 @@ export function FilterPanel({
   genres,
   isOpen
 }: FilterPanelProps) {
+  const dialog = useSearchDialog(isOpen, onClose);
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     genres: true,
     year: true,
@@ -103,7 +105,7 @@ export function FilterPanel({
 
   return (
     <div className="filter-panel-overlay" onClick={onClose}>
-      <div className="filter-panel-container" onClick={e => e.stopPropagation()}>
+      <div {...dialog} aria-label="Refine Search" className="filter-panel-container" onClick={e => e.stopPropagation()}>
         <div className="filter-panel-header">
           <h3 className="filter-panel-title">Refine Search</h3>
           <button 
