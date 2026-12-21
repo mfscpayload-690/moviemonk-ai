@@ -23,6 +23,7 @@ import { QuickSaveTitle } from '../../lib/quickSave';
 import { FilterPanel } from '../FilterPanel';
 import { buildPersonCardPresentation } from '../../services/personPresentation';
 import { useDebounce } from '../../hooks/useDebounce';
+import { useSearchDialog } from '../../hooks/useSearchDialog';
 import { apiGet } from '../../lib/apiClient';
 import { getNextHighlightIndex } from '../../services/suggestInteraction';
 
@@ -117,6 +118,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialog = useSearchDialog(isOpen, onClose);
   const abortRef = useRef<AbortController | null>(null);
   const debouncedQuery = useDebounce(query, SUGGEST_DEBOUNCE_MS);
 
@@ -164,7 +166,6 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     if (isOpen) {
       setQuery(initialQuery);
       setHighlightedIndex(-1);
-      setTimeout(() => inputRef.current?.focus(), 60);
     }
   }, [isOpen, initialQuery]);
 
@@ -247,10 +248,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      onClose();
-    } else if (e.key === 'ArrowDown') {
+    if (e.key === 'ArrowDown') {
       e.preventDefault();
       setHighlightedIndex((prev) => getNextHighlightIndex(prev, 'next', suggestions.length));
     } else if (e.key === 'ArrowUp') {
@@ -289,8 +287,9 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 16 }}
         transition={{ type: 'spring', stiffness: 350, damping: 26 }}
-        role="dialog"
-        aria-modal="true"
+        {...dialog}
+        id="command-palette"
+        inert={showFilters}
         aria-label="Search and command palette"
         className="relative w-full max-w-2xl h-[92dvh] sm:h-auto sm:max-h-[82vh] bg-neutral-950/95 border-b sm:border border-white/10 sm:rounded-2xl shadow-[0_16px_60px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden text-white"
         onClick={(e) => e.stopPropagation()}
