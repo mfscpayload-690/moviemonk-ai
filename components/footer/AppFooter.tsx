@@ -25,14 +25,14 @@ export const AppFooter: React.FC<AppFooterProps> = ({ className = '' }) => {
               <span className="brand-signature-monk">Monk</span>
             </span>
           </Link>
-          <p className="text-xs text-white/40">
+          <p className="text-xs text-white/60">
             AI-powered cinematic discovery & curated archives
           </p>
         </div>
 
         {/* Right: Clean Text Navigation & Attributions */}
-        <div className="flex flex-col sm:items-end items-center gap-2 text-center sm:text-right">
-          <nav className="flex items-center gap-4 sm:gap-6 text-xs text-white/60">
+        <div className="flex max-w-full flex-col sm:items-end items-center gap-2 text-center sm:text-right">
+          <nav className="flex flex-wrap justify-center sm:justify-end items-center gap-4 sm:gap-6 text-xs text-white/60">
             <Link to="/" className="hover:text-white transition-colors">
               Home
             </Link>
@@ -54,15 +54,14 @@ export const AppFooter: React.FC<AppFooterProps> = ({ className = '' }) => {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2 text-[11px] text-white/35 font-mono">
-            <span>v{APP_VERSION}</span>
-            <span>·</span>
+          <div className="flex items-center gap-2 text-[11px] text-white/60 font-mono">
+            <meta name="build-version" content={`v${APP_VERSION}`} />
             <span>MIT License</span>
             <span>·</span>
             <span className="font-semibold text-emerald-400/80">TMDB</span>
           </div>
 
-          <p className="text-[10px] text-white/30 whitespace-nowrap leading-normal">
+          <p className="max-w-full text-center sm:text-right text-pretty text-[10px] text-white/60 leading-normal">
             This product uses the TMDB API but is not endorsed or certified by TMDB.
           </p>
         </div>
