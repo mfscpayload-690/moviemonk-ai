@@ -13,6 +13,7 @@ import {
   ChevronDown
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import LiquidGlass from './LiquidGlass';
 import { getAuthAvatarUrl, getAuthDisplayName } from '../../lib/authIdentity';
 import { safeImgUrl } from '../../lib/seo';
 
@@ -126,7 +127,7 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="group flex items-center gap-1.5 p-0.5 sm:p-1 sm:pr-2.5 rounded-full app-search-island focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 touch-target flex-shrink-0"
+        className="group flex items-center justify-center gap-1.5 p-0.5 sm:p-1 sm:pr-2.5 rounded-full app-search-island app-profile-trigger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 touch-target flex-shrink-0"
         aria-expanded={isOpen}
         aria-haspopup="true"
         aria-label="User account and profile menu"
@@ -173,8 +174,9 @@ export const UserProfileMenu: React.FC<UserProfileMenuProps> = ({
       {isOpen && (
         <div
           aria-label="User settings and account menu"
-          className="absolute right-2.5 sm:right-4 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] app-profile-glass rounded-2xl py-2 z-[9999] animate-scale-up origin-top-right overflow-hidden"
+          className="absolute right-2.5 sm:right-4 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] app-profile-glass rounded-2xl py-2 z-[9999] origin-top-right"
         >
+          <LiquidGlass />
           {/* User Details Header */}
           <div className="px-4 py-3 border-b border-white/10">
             <p className="text-sm font-semibold text-white truncate">{displayName}</p>
