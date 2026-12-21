@@ -6,12 +6,14 @@ jest.mock('../../hooks/useDiscovery', () => ({
   getPrioritizedGenreList: jest.fn((genres) => genres)
 }));
 jest.mock('../../components/icons', () => ({
+  TagIcon: () => null,
   ArrowLeftIcon: () => React.createElement('span', null, '<'),
   ArrowRightIcon: () => React.createElement('span', null, '>')
 }));
 
 import { useDiscovery } from '../../hooks/useDiscovery';
 import DiscoveryPage from '../../components/DiscoveryPage';
+import HeroSpotlight from '../../components/HeroSpotlight';
 
 const mockUseDiscovery = useDiscovery as jest.Mock;
 
@@ -28,6 +30,23 @@ function renderPage() {
 describe('DiscoveryPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('keeps featured title navigation separate from Watched and Save', () => {
+    const html = renderToStaticMarkup(React.createElement(HeroSpotlight, {
+      items: [{
+        id: 101, tmdb_id: '101', media_type: 'movie', title: 'Orbit', year: '2026',
+        overview: '', poster_url: '', backdrop_url: '', rating: null, genre_ids: []
+      }],
+      onOpenTitle: jest.fn(),
+      onToggleWatched: jest.fn(),
+      onQuickSaveToWatchlist: jest.fn()
+    }));
+
+    expect(html).not.toContain('role="button"');
+    expect(html).toMatch(/<h2[^>]*><button[^>]*aria-label="Open Orbit \(2026\)"[^>]*>Orbit<\/button><\/h2>/);
+    expect(html).toContain('aria-label="Mark as watched"');
+    expect(html).toContain('aria-label="Save Orbit to watchlist"');
   });
 
   it('renders empty hero copy when no data is available', () => {
