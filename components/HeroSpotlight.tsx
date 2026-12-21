@@ -79,7 +79,7 @@ function buildYoutubeEmbedPreview(videos: any[]): string | null {
 const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false, onOpenTitle, isWatched, onToggleWatched, onQuickSaveToWatchlist }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAutoPaused, setIsAutoPaused] = useState(false);
-  const [isTrailerPreviewEnabled, setIsTrailerPreviewEnabled] = useState(true);
+  const [isTrailerPreviewEnabled, setIsTrailerPreviewEnabled] = useState(false);
   const [isPreviewReady, setIsPreviewReady] = useState(false);
   const [previewUrlByItem, setPreviewUrlByItem] = useState<Record<string, string | null>>({});
   const [previewPlayingByItem, setPreviewPlayingByItem] = useState<Record<string, boolean>>({});
@@ -176,25 +176,24 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const disablePreview = window.matchMedia('(max-width: 767px), (prefers-reduced-motion: reduce)');
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
 
     const updatePreviewEligibility = () => {
-      const prefersReducedMotion = reducedMotionQuery.matches;
       const saveDataEnabled = Boolean(connection?.saveData);
-      setIsTrailerPreviewEnabled(!prefersReducedMotion && !saveDataEnabled);
+      setIsTrailerPreviewEnabled(!disablePreview.matches && !saveDataEnabled);
     };
 
     updatePreviewEligibility();
 
     const handleChange = () => updatePreviewEligibility();
-    if (typeof reducedMotionQuery.addEventListener === 'function') {
-      reducedMotionQuery.addEventListener('change', handleChange);
-      return () => reducedMotionQuery.removeEventListener('change', handleChange);
+    if (typeof disablePreview.addEventListener === 'function') {
+      disablePreview.addEventListener('change', handleChange);
+      return () => disablePreview.removeEventListener('change', handleChange);
     }
 
-    reducedMotionQuery.addListener(handleChange);
-    return () => reducedMotionQuery.removeListener(handleChange);
+    disablePreview.addListener(handleChange);
+    return () => disablePreview.removeListener(handleChange);
   }, []);
 
   useEffect(() => {
