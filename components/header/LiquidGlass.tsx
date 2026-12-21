@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
-const SCALE = 10;
-const FILTER_MARGIN = 6;
+const SCALE = 18;
+const FILTER_MARGIN = Math.ceil(SCALE / 2) + 1;
 
 function displacementMap(width: number, height: number, radius: number) {
   const canvas = document.createElement('canvas');
@@ -11,7 +11,7 @@ function displacementMap(width: number, height: number, radius: number) {
   if (!context) return null;
 
   const image = context.createImageData(width, height);
-  const bezel = Math.min(12, height / 4);
+  const bezel = Math.min(15, height / 4);
   const halfWidth = width / 2;
   const halfHeight = height / 2;
   const corner = Math.min(radius, halfWidth, halfHeight);
@@ -67,9 +67,9 @@ export default function LiquidGlass() {
         setMap(null);
         return;
       }
-      const { width: measuredWidth, height: measuredHeight } = layer.getBoundingClientRect();
-      const width = Math.round(measuredWidth);
-      const height = Math.round(measuredHeight);
+      // Measure the layout box even while the profile menu scales into view.
+      const width = layer.offsetWidth;
+      const height = layer.offsetHeight;
       const radius = parseFloat(getComputedStyle(layer).borderTopLeftRadius) || 0;
       if (!width || !height) return;
       const size = `${width}:${height}:${radius}`;
