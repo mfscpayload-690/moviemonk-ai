@@ -355,7 +355,7 @@ Rejected premiere wordmark variant:
 }
 
 .liquid-glass-tint {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 68%), rgba(10, 10, 18, 0.22);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 68%), var(--liquid-tint, rgba(10, 10, 18, 0.22));
     transition: background-color 200ms ease;
 }
 
@@ -2918,7 +2918,6 @@ a:focus-visible {
 }
 
 .app-search-island,
-.app-profile-glass,
 .mm-mobile-action {
     --glass-tint: rgba(27, 26, 34, 0.72);
     --glass-surface: linear-gradient(var(--glass-tint), var(--glass-tint));
@@ -2942,17 +2941,20 @@ a:focus-visible {
     --glass-surface: linear-gradient(135deg, rgba(95, 42, 170, 0.88), rgba(160, 30, 100, 0.84));
 }
 
+/* Animating opacity here isolates the glass from the page behind the menu. */
+@keyframes profile-menu-open {
+    from { transform: scale(0.95); }
+    to { transform: scale(1); }
+}
+
 .app-profile-glass {
-    position: absolute;
-    --glass-tint: rgba(16, 16, 22, 0.93);
-    backdrop-filter: blur(24px) saturate(155%);
-    -webkit-backdrop-filter: blur(24px) saturate(155%);
-    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.23), 0 16px 38px rgba(0, 0, 0, 0.48);
+    --liquid-tint: rgba(10, 10, 18, 0.6);
+    border: 1px solid transparent;
+    animation: profile-menu-open 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (prefers-reduced-transparency: reduce) {
     .app-search-island,
-    .app-profile-glass,
     .mm-mobile-action {
         --glass-tint: #202026;
         backdrop-filter: none;
@@ -2968,6 +2970,10 @@ a:focus-visible {
     .mm-mobile-action.is-primary {
         --glass-surface: linear-gradient(135deg, #5f2aaa, #a01e64);
     }
+}
+
+.app-header .app-profile-trigger:focus-visible {
+    border-radius: 9999px;
 }
 
 .app-search-island:is(:focus-visible, [aria-expanded="true"]),
@@ -4168,10 +4174,21 @@ a:focus-visible {
         padding: 1rem 1rem 3rem;
     }
 
-    .discovery-hero-overlay.is-preview-playing {
-        background:
-            linear-gradient(160deg, rgba(0, 0, 0, 0.14) 8%, rgba(0, 0, 0, 0.5) 82%),
-            linear-gradient(90deg, rgba(0, 0, 0, 0.34) 18%, rgba(0, 0, 0, 0.1) 78%);
+    /* Mobile copy spans the slide, so shade both edges equally. */
+    .discovery-hero-slide .discovery-hero-overlay {
+        background: linear-gradient(to bottom,
+            rgba(0, 0, 0, 0.32),
+            rgba(0, 0, 0, 0.48) 35%,
+            rgba(0, 0, 0, 0.78) 70%,
+            rgba(0, 0, 0, 0.9));
+    }
+
+    .discovery-hero-slide .discovery-hero-overlay.tone-balanced {
+        background-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .discovery-hero-slide .discovery-hero-overlay.tone-strong {
+        background-color: rgba(0, 0, 0, 0.22);
     }
 
     .discovery-hero-dots-global,
