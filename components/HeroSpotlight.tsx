@@ -79,14 +79,16 @@ function buildYoutubeEmbedPreview(videos: any[]): string | null {
 const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false, onOpenTitle, isWatched, onToggleWatched, onQuickSaveToWatchlist }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAutoPaused, setIsAutoPaused] = useState(false);
-  const [isTrailerPreviewEnabled, setIsTrailerPreviewEnabled] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const rotationPaused = isAutoPaused || reducedMotion;
+  const [isTrailerPreviewEnabled, setIsTrailerPreviewEnabled] = useState(false);
   const [isPreviewReady, setIsPreviewReady] = useState(false);
   const [previewUrlByItem, setPreviewUrlByItem] = useState<Record<string, string | null>>({});
   const [previewPlayingByItem, setPreviewPlayingByItem] = useState<Record<string, boolean>>({});
   const [previewEndedByItem, setPreviewEndedByItem] = useState<Record<string, boolean>>({});
   const [isYoutubeApiReady, setIsYoutubeApiReady] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-  const isAutoPausedRef = useRef(isAutoPaused);
+  const rotationPausedRef = useRef(rotationPaused);
   const previewPlayerRef = useRef<{ destroy?: () => void } | null>(null);
   const autoplayMs = 7000;
   const goPrev = () => setActiveIndex((current) => (current - 1 + items.length) % items.length);
@@ -113,6 +115,11 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     if (items.length <= 1) return;
+    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key) &&
+        event.target instanceof Element && event.target.closest('.discovery-hero-slide')) {
+      // Do not leave keyboard focus on a control in the departing slide.
+      event.currentTarget.focus({ preventScroll: true });
+    }
     if (event.key === 'ArrowLeft') {
       event.preventDefault();
       goPrev();
@@ -141,8 +148,8 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
   }, [items]);
 
   useEffect(() => {
-    isAutoPausedRef.current = isAutoPaused;
-  }, [isAutoPaused]);
+    rotationPausedRef.current = rotationPaused;
+  }, [rotationPaused]);
 
   const activeItem = items[activeIndex];
   const heroTone = useAdaptiveImageTone(activeItem?.backdrop_url);
@@ -165,36 +172,38 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
   const activePreviewIframeId = activeItem ? `hero-preview-${activeItem.media_type}-${activeItem.id}` : null;
 
   useEffect(() => {
-    if (items.length <= 1 || isAutoPaused || shouldHoldAutoplayForPreview) return;
+    if (items.length <= 1 || rotationPaused || shouldHoldAutoplayForPreview) return;
     const timer = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % items.length);
     }, autoplayMs);
 
     return () => window.clearInterval(timer);
-  }, [isAutoPaused, items, shouldHoldAutoplayForPreview]);
+  }, [rotationPaused, items, shouldHoldAutoplayForPreview]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mobile = window.matchMedia('(max-width: 767px)');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
 
-    const updatePreviewEligibility = () => {
-      const prefersReducedMotion = reducedMotionQuery.matches;
-      const saveDataEnabled = Boolean(connection?.saveData);
-      setIsTrailerPreviewEnabled(!prefersReducedMotion && !saveDataEnabled);
+    const updatePreferences = () => {
+      setReducedMotion(motion.matches);
+      setIsTrailerPreviewEnabled(!mobile.matches && !motion.matches && !connection?.saveData);
     };
 
-    updatePreviewEligibility();
-
-    const handleChange = () => updatePreviewEligibility();
-    if (typeof reducedMotionQuery.addEventListener === 'function') {
-      reducedMotionQuery.addEventListener('change', handleChange);
-      return () => reducedMotionQuery.removeEventListener('change', handleChange);
+    updatePreferences();
+    const queries = [mobile, motion];
+    for (const query of queries) {
+      if (query.addEventListener) query.addEventListener('change', updatePreferences);
+      else query.addListener(updatePreferences);
     }
-
-    reducedMotionQuery.addListener(handleChange);
-    return () => reducedMotionQuery.removeListener(handleChange);
+    return () => {
+      for (const query of queries) {
+        if (query.removeEventListener) query.removeEventListener('change', updatePreferences);
+        else query.removeListener(updatePreferences);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -319,7 +328,7 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
 
             setPreviewEndedByItem((previous) => ({ ...previous, [activeItemKey]: true }));
             setPreviewPlayingByItem((previous) => ({ ...previous, [activeItemKey]: false }));
-            if (!isAutoPausedRef.current && items.length > 1) {
+            if (!rotationPausedRef.current && items.length > 1) {
               setActiveIndex((current) => (current + 1) % items.length);
             }
           }
@@ -391,16 +400,6 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
               key={`${item.id}-${index}`}
               className="discovery-hero-slide"
               aria-hidden={!isActive}
-              role="button"
-              tabIndex={isActive ? 0 : -1}
-              aria-label={`Open ${item.title}${item.year ? ` (${item.year})` : ''}`}
-              onClick={() => onOpenTitle({ id: item.id, mediaType: item.media_type })}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  onOpenTitle({ id: item.id, mediaType: item.media_type });
-                }
-              }}
             >
               {(isActive || isAdjacent) && item.backdrop_url && (
                 <img
@@ -433,12 +432,22 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
               )}
               <div className={`discovery-hero-overlay tone-${heroTone} ${isSlidePreviewPlaying ? 'is-preview-playing' : ''}`} />
               <div className={`discovery-hero-copy ${isSlidePreviewPlaying ? 'is-preview-playing' : ''}`}>
-                <p className="discovery-hero-kicker">Featured This Week</p>
-                <h2 className="discovery-hero-title">{item.title}</h2>
+                <h2 className="discovery-hero-title">
+                  <button
+                    type="button"
+                    className="discovery-hero-title-button"
+                    tabIndex={isActive ? 0 : -1}
+                    aria-label={`Open ${item.title}${item.year ? ` (${item.year})` : ''}`}
+                    onClick={() => onOpenTitle({ id: item.id, mediaType: item.media_type })}
+                  >
+                    {item.title}
+                  </button>
+                </h2>
                 <div className="discovery-hero-meta">
                   <span>{item.media_type === 'tv' ? 'TV Show' : 'Movie'}</span>
                   <span>{item.year || 'TBA'}</span>
                   <span>{formatRating(item.rating)}</span>
+                  <span className="discovery-hero-kicker">Featured This Week</span>
                 </div>
                 <p className="discovery-hero-overview">{item.overview || 'No synopsis available yet.'}</p>
                 <div className="discovery-hero-actions">
@@ -535,12 +544,14 @@ const HeroSpotlight: React.FC<HeroSpotlightProps> = ({ items, isLoading = false,
                 aria-label={`Show ${item.title}`}
                 tabIndex={-1}
               >
-                {index === activeIndex && (
-                  <span
-                    className={`discovery-hero-dot-progress ${isAutoPaused ? 'is-paused' : ''}`}
-                    style={{ animationDuration: `${autoplayMs}ms` }}
-                  />
-                )}
+                <span className="discovery-hero-dot-indicator">
+                  {index === activeIndex && (
+                    <span
+                      className={`discovery-hero-dot-progress ${rotationPaused ? 'is-paused' : ''}`}
+                      style={{ animationDuration: `${autoplayMs}ms` }}
+                    />
+                  )}
+                </span>
               </button>
             ))}
           </div>

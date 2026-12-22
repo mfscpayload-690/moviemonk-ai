@@ -23,8 +23,9 @@ export const SearchCapsule: React.FC<SearchCapsuleProps> = ({
     <button
       type="button"
       onClick={onClick}
-      className={`group w-full max-w-xl mx-auto flex items-center justify-between gap-2 h-9 sm:h-10 px-3 sm:px-3.5 rounded-full app-search-island cursor-pointer text-left select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 ${className}`}
+      className={`group w-full max-w-xl mx-auto flex items-center justify-between gap-2 h-9 sm:h-10 px-3 sm:px-3.5 rounded-full app-search-island touch-target cursor-pointer text-left select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/50 ${className}`}
       aria-haspopup="dialog"
+      aria-controls={isOpen ? 'command-palette' : undefined}
       aria-expanded={isOpen}
       aria-label="Search movies, TV shows, and AI vibes. Press Command K"
     >

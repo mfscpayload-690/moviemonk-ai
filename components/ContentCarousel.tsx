@@ -156,6 +156,7 @@ const ContentCarousel: FC<ContentCarouselProps> = ({
     <section
       ref={sectionRef}
       className={`discovery-section ${isDropTarget ? 'mm-drop-target' : ''}`}
+      data-section={sectionKey}
       aria-label={title}
       draggable={draggable}
       onDragStart={() => onDragStart?.(sectionKey)}

@@ -355,7 +355,7 @@ Rejected premiere wordmark variant:
 }
 
 .liquid-glass-tint {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 68%), rgba(10, 10, 18, 0.22);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 68%), var(--liquid-tint, rgba(10, 10, 18, 0.22));
     transition: background-color 200ms ease;
 }
 
@@ -2918,7 +2918,6 @@ a:focus-visible {
 }
 
 .app-search-island,
-.app-profile-glass,
 .mm-mobile-action {
     --glass-tint: rgba(27, 26, 34, 0.72);
     --glass-surface: linear-gradient(var(--glass-tint), var(--glass-tint));
@@ -2942,17 +2941,20 @@ a:focus-visible {
     --glass-surface: linear-gradient(135deg, rgba(95, 42, 170, 0.88), rgba(160, 30, 100, 0.84));
 }
 
+/* Animating opacity here isolates the glass from the page behind the menu. */
+@keyframes profile-menu-open {
+    from { transform: scale(0.95); }
+    to { transform: scale(1); }
+}
+
 .app-profile-glass {
-    position: absolute;
-    --glass-tint: rgba(16, 16, 22, 0.93);
-    backdrop-filter: blur(24px) saturate(155%);
-    -webkit-backdrop-filter: blur(24px) saturate(155%);
-    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.23), 0 16px 38px rgba(0, 0, 0, 0.48);
+    --liquid-tint: rgba(10, 10, 18, 0.6);
+    border: 1px solid transparent;
+    animation: profile-menu-open 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (prefers-reduced-transparency: reduce) {
     .app-search-island,
-    .app-profile-glass,
     .mm-mobile-action {
         --glass-tint: #202026;
         backdrop-filter: none;
@@ -2968,6 +2970,10 @@ a:focus-visible {
     .mm-mobile-action.is-primary {
         --glass-surface: linear-gradient(135deg, #5f2aaa, #a01e64);
     }
+}
+
+.app-header .app-profile-trigger:focus-visible {
+    border-radius: 9999px;
 }
 
 .app-search-island:is(:focus-visible, [aria-expanded="true"]),
@@ -3100,6 +3106,8 @@ a:focus-visible {
 
 .discovery-hero-slide {
     position: relative;
+    display: flex;
+    align-items: flex-end;
     flex: 0 0 100%;
     width: 100%;
     min-height: clamp(22rem, 58vw, 31rem);
@@ -3107,9 +3115,29 @@ a:focus-visible {
     cursor: pointer;
 }
 
-.discovery-hero-slide:focus-visible {
-    outline: 2px solid rgba(167, 139, 250, 0.8);
-    outline-offset: -2px;
+/* Anchor the title's hit area to the slide, including during a press. */
+.discovery-hero-slide .discovery-hero-copy {
+    position: static;
+    min-width: 0;
+}
+
+.discovery-hero-title-button {
+    display: block;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    overflow-wrap: anywhere;
+}
+
+.discovery-hero-title-button:active {
+    transform: none;
+}
+
+.discovery-hero-title-button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
 }
 
 .discovery-hero-backdrop {
@@ -3212,11 +3240,21 @@ a:focus-visible {
 
 .discovery-hero-meta {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
     gap: 0.75rem;
     color: var(--discovery-text-secondary);
     font-size: 0.88rem;
     margin-bottom: 0.85rem;
+}
+
+.discovery-hero-meta .discovery-hero-kicker {
+    margin-bottom: 0;
+    white-space: nowrap;
+}
+
+.discovery-hero-slide .discovery-hero-overview {
+    text-wrap: pretty;
 }
 
 .discovery-hero-overview {
@@ -3232,10 +3270,17 @@ a:focus-visible {
 }
 
 .discovery-hero-actions {
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
     display: flex;
     gap: 0.7rem;
     flex-wrap: wrap;
     margin-bottom: 0.9rem;
+}
+
+.discovery-hero-actions button {
+    pointer-events: auto;
 }
 
 .discovery-hero-meta,
@@ -3251,6 +3296,9 @@ a:focus-visible {
     opacity: 0;
     transform: translateY(10px);
     filter: blur(2px);
+}
+
+.discovery-hero-wrapper:not(:hover):not(:focus-within) .discovery-hero-copy.is-preview-playing .discovery-hero-actions button {
     pointer-events: none;
 }
 
@@ -3264,7 +3312,6 @@ a:focus-visible {
     opacity: 1;
     transform: translateY(0);
     filter: none;
-    pointer-events: auto;
 }
 
 .discovery-cta {
@@ -3304,6 +3351,11 @@ a:focus-visible {
 }
 
 .discovery-hero-dot {
+    display: grid;
+    place-items: center;
+}
+
+.discovery-hero-dot-indicator {
     width: 0.52rem;
     height: 0.52rem;
     border-radius: 999px;
@@ -3314,7 +3366,7 @@ a:focus-visible {
     overflow: hidden;
 }
 
-.discovery-hero-dot.is-active {
+.discovery-hero-dot.is-active .discovery-hero-dot-indicator {
     background: #ffffff;
     transform: scale(1.2);
 }
@@ -4005,7 +4057,7 @@ a:focus-visible {
     padding: 1rem 1rem 2.2rem;
 }
 
-.discovery-page.is-compact .discovery-hero-kicker {
+.discovery-page.is-compact .discovery-hero-copy > .discovery-hero-kicker {
     margin-bottom: 0.3rem;
 }
 
@@ -4147,7 +4199,7 @@ a:focus-visible {
     }
 
     .discovery-page.is-compact .discovery-hero-copy {
-        padding: 0.9rem 0.9rem 2.35rem;
+        padding-inline: 0.9rem;
     }
 
     .discovery-page.is-compact .discovery-hero-overview {
@@ -4165,31 +4217,50 @@ a:focus-visible {
     }
 
     .discovery-hero-copy {
-        padding: 1rem 1rem 3rem;
+        padding: 1rem 1rem 2.75rem;
     }
 
-    .discovery-hero-overlay.is-preview-playing {
-        background:
-            linear-gradient(160deg, rgba(0, 0, 0, 0.14) 8%, rgba(0, 0, 0, 0.5) 82%),
-            linear-gradient(90deg, rgba(0, 0, 0, 0.34) 18%, rgba(0, 0, 0, 0.1) 78%);
+    /* Mobile copy spans the slide, so shade both edges equally. */
+    .discovery-hero-slide .discovery-hero-overlay {
+        background: linear-gradient(to bottom,
+            rgba(0, 0, 0, 0.32),
+            rgba(0, 0, 0, 0.48) 35%,
+            rgba(0, 0, 0, 0.78) 70%,
+            rgba(0, 0, 0, 0.9));
+    }
+
+    .discovery-hero-slide .discovery-hero-overlay.tone-balanced {
+        background-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .discovery-hero-slide .discovery-hero-overlay.tone-strong {
+        background-color: rgba(0, 0, 0, 0.22);
     }
 
     .discovery-hero-dots-global,
     .discovery-page.is-compact .discovery-hero-dots-global {
         left: 50%;
         right: auto;
-        bottom: 0.75rem;
+        bottom: 0;
         width: max-content;
         transform: translateX(-50%);
-        padding: 0.35rem 0.6rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* Keep the visual pill slim while the buttons use the full touch row. */
+    .discovery-hero-dots-global::before {
+        content: "";
+        position: absolute;
+        inset: 11px 6px;
+        pointer-events: none;
+        z-index: -1;
         border-radius: 999px;
         border: 1px solid rgba(255, 255, 255, 0.16);
         background: rgba(8, 8, 10, 0.52);
         backdrop-filter: blur(6px);
         -webkit-backdrop-filter: blur(6px);
-        display: flex;
-        justify-content: center;
-        align-items: center;
     }
 
     .discovery-section-heading.genre-heading {
@@ -4227,6 +4298,36 @@ a:focus-visible {
     .discovery-carousel {
         grid-auto-columns: clamp(165px, 18vw, 220px);
         gap: 0.95rem;
+    }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+    .app-header .touch-target,
+    .discovery-hero-nav-btn,
+    .discovery-hero-dot,
+    .discovery-hero-actions .discovery-cta,
+    .discovery-poster-frame button {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .discovery-poster-frame button {
+        opacity: 1;
+    }
+
+    .discovery-hero-dots {
+        gap: 0;
+    }
+
+    /* Leave room for the top arrows and the pagination row even with long titles. */
+    .discovery-page .discovery-hero-slide .discovery-hero-copy {
+        padding-top: 68px;
+        padding-bottom: 44px;
+    }
+
+    .discovery-page .discovery-hero-dots-global,
+    .discovery-page.is-compact .discovery-hero-dots-global {
+        bottom: 0;
     }
 }
 
@@ -7317,25 +7418,9 @@ a:focus-visible {
     overflow: hidden;
   }
 
-  .discovery-hero-copy {
-    /* Bottom padding creates a clear gap between the last action button
-       and the dot indicators sitting at bottom: 0.75rem */
-    padding: 1rem 1rem 2.75rem;
-  }
-
   .discovery-hero-actions {
     gap: 0.5rem;
     margin-bottom: 0;
-  }
-
-  /* Centre dots horizontally at the bottom of the hero card — same
-     treatment the tablet breakpoint already uses */
-  .discovery-hero-dots-global {
-    left: 50%;
-    right: auto;
-    bottom: 0.75rem;
-    transform: translateX(-50%);
-    width: max-content;
   }
 
   /* ------------------------------------------------------------------
