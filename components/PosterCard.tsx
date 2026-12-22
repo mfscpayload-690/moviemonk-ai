@@ -19,6 +19,24 @@ interface PosterCardProps {
   onQuickSaveToWatchlist?: (item: DiscoveryItem) => void;
 }
 
+// Discovery posters come from these two CDNs. Never use a response-provided origin.
+function posterSource(value: unknown): string | undefined {
+  if (typeof value !== 'string' || !value) return undefined;
+  try {
+    const url = new URL(value);
+    if (url.username || url.password) return undefined;
+    if (url.origin === 'https://image.tmdb.org' && url.pathname.startsWith('/t/p/')) {
+      return `https://image.tmdb.org${url.pathname}`;
+    }
+    if (url.origin === 'https://static.tvmaze.com' && url.pathname.startsWith('/uploads/images/')) {
+      return `https://static.tvmaze.com${url.pathname}`;
+    }
+  } catch {
+    // Malformed provider data uses the existing poster placeholder.
+  }
+  return undefined;
+}
+
 const formatRating = (rating: number | null) => (
   typeof rating === 'number' && Number.isFinite(rating) ? rating.toFixed(1) : 'N/A'
 );
@@ -38,6 +56,7 @@ const PosterCard: FC<PosterCardProps> = ({
   const cardRef = useRef<HTMLDivElement | null>(null);
   const { ref: revealRef, isRevealed } = useScrollReveal<HTMLDivElement>({ initialVisible: eager });
   const { triggerFeedback, isFeedbackActive } = useActionFeedback();
+  const posterUrl = posterSource(item.poster_url);
   const id = typeof item.id === 'number' ? Number(item.id) : NaN;
   const mediaType = item.media_type === 'tv' ? 'tv' : item.media_type === 'movie' ? 'movie' : undefined;
   const href = mediaType && Number.isSafeInteger(id) && id > 0
@@ -88,9 +107,9 @@ const PosterCard: FC<PosterCardProps> = ({
       style={buildRevealStyle(Math.max(0, Math.min(position, 8)) * 60, 420)}
     >
       <div className="discovery-poster-frame relative">
-        {item.poster_url ? (
+        {posterUrl ? (
           <img
-            src={item.poster_url}
+            src={posterUrl}
             alt={`${item.title} poster`}
             className="discovery-poster-image"
             loading={eager ? 'eager' : 'lazy'}
